@@ -5,24 +5,45 @@
 */
 
 #am-app {
-  --am-accent: #1f5fa9;
-  --am-accent-dark: #16457a;
-  --am-ink: #1c1f23;
-  --am-ink-soft: #5b6470;
-  /* Borders that a user must be able to perceive need 3:1 against the page
-     (WCAG 2.2 SC 1.4.11). --am-line-soft is decorative only. */
-  --am-line: #767f8a;
-  --am-line-soft: #c9ced6;
-  --am-line-faint: #eceff3;
-  --am-bg: #ffffff;
-  --am-bg-soft: #f6f8fa;
-  --am-ok: #1a7f4b;
-  --am-warn: #a35b00;
-  --am-bad: #b3261e;
-  --am-radius: 6px;
+  /* --------------------------------------------------------------------
+     UWV house style. These values are the organisation's own design tokens,
+     read out of the Beagle design system at
+     https://www.uwv.nl/assets-uwv/beagle/<version>/beagle.css - not sampled
+     from a picture. Token names are given so they can be traced back.
 
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Noto Sans", sans-serif;
+     Two UWV tokens are deliberately NOT adopted, because they fail the
+     accessibility standard a Dutch public body is held to:
+       --color-base-focus-outline  #8ab3fb  2.12:1 on white, needs 3:1
+       --color-status-warning      #e65100  3.17:1 on its own background
+     The focus ring uses brand-primary-dark instead and the warning colour is
+     darkened to #a83c00. Everything else is UWV's, unchanged. See
+     docs/decisions.md.
+     -------------------------------------------------------------------- */
+  --am-accent: #0078d2;              /* --color-brand-primary   4.55:1 on white */
+  --am-accent-dark: #154579;         /* --color-brand-primary-dark      9.73:1 */
+  --am-accent-light: #e9f4fb;        /* --color-brand-primary-light            */
+  --am-ink: #191919;                 /* --color-brand-gray-darker      17.58:1 */
+  --am-ink-soft: #444444;            /* --color-brand-gray-dark         9.74:1 */
+  --am-line: #444444;                /* --input-border-color            9.74:1 */
+  --am-line-soft: #8d8d86;           /* --color-grey-450                3.34:1 */
+  --am-line-faint: #efefef;          /* --color-brand-gray-light, decorative   */
+  --am-bg: #ffffff;                  /* --color-brand-gray-lightest            */
+  --am-bg-soft: #f5f5f5;             /* --color-brand-gray-lighter             */
+  --am-ok: #1b5e20;                  /* --color-brand-status-success           */
+  --am-ok-bg: #e3e9e3;               /* --color-brand-status-background-success*/
+  --am-warn: #a83c00;                /* darkened from --color-status-warning   */
+  --am-warn-bg: #f7e8e0;             /* --color-brand-status-background-warning*/
+  --am-bad: #b71c1c;                 /* --color-brand-status-error             */
+  --am-bad-bg: #f2e3e3;              /* --color-brand-status-background-error  */
+  --am-info: #0d47a1;                /* --color-brand-status-info              */
+  --am-info-bg: #e1e7f0;             /* --color-brand-status-background-info   */
+  --am-radius: 4px;
+
+  /* UWV ships UWVWerk / UWVWerkKop as licensed webfonts. This application makes
+     no external requests (SPEC.md section 3), so the fonts are named in case
+     they are installed and Verdana - UWV's own declared fallback - is used
+     otherwise. */
+  font-family: UWVWerk, Verdana, Geneva, sans-serif;
   color: var(--am-ink);
   background: var(--am-bg);
   line-height: 1.55;
@@ -36,10 +57,13 @@
   box-sizing: inherit;
 }
 
-#am-app h1 { font-size: 21px; margin: 0 0 2px; font-weight: 600; }
-#am-app h2 { font-size: 19px; margin: 0 0 8px; font-weight: 600; }
-#am-app h3 { font-size: 16px; margin: 28px 0 8px; font-weight: 600; }
-#am-app h4 { font-size: 14px; margin: 20px 0 6px; font-weight: 600; }
+#am-app h1, #am-app h2, #am-app h3, #am-app h4 {
+  font-family: UWVWerkKop, UWVWerk, Verdana, Geneva, sans-serif;
+}
+#am-app h1 { font-size: 21px; margin: 0 0 2px; font-weight: 700; }
+#am-app h2 { font-size: 19px; margin: 0 0 8px; font-weight: 700; }
+#am-app h3 { font-size: 16px; margin: 28px 0 8px; font-weight: 700; }
+#am-app h4 { font-size: 14px; margin: 20px 0 6px; font-weight: 700; }
 #am-app p { margin: 0 0 12px; }
 
 #am-app .am-subtle { color: var(--am-ink-soft); }
@@ -50,14 +74,24 @@
 
 /* --- header ------------------------------------------------------------ */
 
+/* UWV uses a solid brand-blue band above a form flow
+   (--forms-flow-header-background-color). White on #0078d2 is 4.55:1, so every
+   piece of text on the band is pure white; nothing lighter would pass. */
 #am-app .am-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
-  padding: 20px 28px 16px;
-  border-bottom: 1px solid var(--am-line);
+  align-items: center;
+  gap: 16px 24px;
+  padding: 16px 28px;
+  background: var(--am-accent);
+  color: #ffffff;
 }
+#am-app .am-header h1,
+#am-app .am-header p,
+#am-app .am-header .am-subtle { color: #ffffff; }
+#am-app .am-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+#am-app .am-logo { flex: none; display: block; width: 44px; height: 44px; }
+#am-app .am-header-side { color: #ffffff; }
 
 #am-app .am-header-side {
   display: flex;
@@ -67,22 +101,23 @@
   flex: none;
 }
 
+/* On the blue band the chip is white-on-blue; its states are carried by the
+   wording, not by colour alone, because nothing tints legibly on this blue. */
 #am-app .am-save {
   font-size: 13px;
   padding: 2px 10px;
   border-radius: 999px;
-  border: 1px solid var(--am-line);
-  background: var(--am-bg-soft);
-  color: var(--am-ink-soft);
+  border: 1px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
   white-space: nowrap;
 }
-#am-app .am-save[data-state="saving"] { border-color: #b9d0ea; color: var(--am-accent); }
-#am-app .am-save[data-state="saved"] { border-color: #bfe0cd; color: var(--am-ok); }
-#am-app .am-save[data-state="error"] { border-color: #eec2bf; color: var(--am-bad); }
+#am-app .am-save[data-state="saved"] { background: #ffffff; color: var(--am-accent-dark); }
+#am-app .am-save[data-state="error"] { background: #ffffff; color: var(--am-bad); font-weight: 700; }
 
 #am-app .am-session {
   font-size: 12px;
-  color: var(--am-ink-soft);
+  color: #ffffff;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -127,11 +162,12 @@
 }
 #am-app .am-rail-item:hover { background: var(--am-bg-soft); }
 #am-app .am-rail-item[aria-current="step"] {
-  background: #eaf1fa;
-  border-color: #c3d8f0;
-  font-weight: 600;
+  background: var(--am-accent-light);
+  border-color: var(--am-accent);
+  border-left-width: 4px;
+  font-weight: 700;
 }
-#am-app .am-rail-item[disabled] { color: #9aa3ae; cursor: not-allowed; }
+#am-app .am-rail-item[disabled] { color: var(--am-ink-soft); opacity: .7; cursor: not-allowed; }
 #am-app .am-rail-item[disabled]:hover { background: none; }
 
 #am-app .am-rail-meta {
@@ -310,8 +346,8 @@
 
 /* Anything a model proposed is visibly different from what a person typed. */
 #am-app .am-item-suggested {
-  border-left: 3px solid #e0c58a;
-  background: #fdf8ee;
+  border-left: 4px solid var(--am-warn);
+  background: var(--am-warn-bg);
 }
 
 #am-app .am-suggest {
@@ -368,11 +404,12 @@
   text-overflow: ellipsis;
 }
 #am-app .am-grid select { font-size: 12px; padding: 3px 4px; min-width: 120px; }
-#am-app .am-grid select[data-set="1"] { border-color: var(--am-accent); font-weight: 600; }
+#am-app .am-grid select[data-set="1"] { border-color: var(--am-accent); font-weight: 700; }
 #am-app .am-grid-type { font-size: 11px; color: var(--am-ink-soft); display: block; font-weight: 400; }
 #am-app .am-grid-filter { display: flex; gap: 12px; margin-bottom: 8px; }
 #am-app .am-grid-filter .am-field { flex: 1; margin-bottom: 0; }
 #am-app .am-grid-note { font-size: 12px; color: var(--am-warn); margin: 6px 0 0; }
+#am-app .am-connect-head { border-left: 4px solid var(--am-accent); }
 
 /* --- tables -------------------------------------------------------------- */
 
@@ -423,8 +460,8 @@
 
 #am-app .am-skipped { list-style: none; margin: 0; padding: 0; }
 #am-app .am-skipped li {
-  border-left: 3px solid #e0c58a;
-  background: #fdf8ee;
+  border-left: 4px solid var(--am-warn);
+  background: var(--am-warn-bg);
   padding: 9px 12px;
   margin-bottom: 8px;
   border-radius: 0 var(--am-radius) var(--am-radius) 0;
@@ -443,14 +480,14 @@
   margin-left: 6px;
   vertical-align: middle;
 }
-#am-app .am-badge-warn { border-color: #e0c58a; background: #fdf8ee; color: var(--am-warn); }
+#am-app .am-badge-warn { border-color: var(--am-warn); background: var(--am-warn-bg); color: var(--am-warn); }
 
 /* --- status, errors ------------------------------------------------------ */
 
 #am-app .am-error {
-  border: 1px solid #eec2bf;
-  background: #fdf3f2;
-  color: #7d1a15;
+  border: 1px solid var(--am-bad);
+  background: var(--am-bad-bg);
+  color: var(--am-bad);
   border-radius: var(--am-radius);
   padding: 12px 14px;
   margin: 16px 0;
@@ -463,9 +500,9 @@
 }
 
 #am-app .am-busy {
-  border: 1px solid #b9d0ea;
-  background: #f2f7fd;
-  color: var(--am-accent-dark);
+  border: 1px solid var(--am-info);
+  background: var(--am-info-bg);
+  color: var(--am-info);
   border-radius: var(--am-radius);
   padding: 10px 14px;
   margin: 16px 0;
@@ -577,7 +614,7 @@
   #am-app .am-rail-list li { margin: 0; }
   #am-app .am-rail-item { border: 1px solid var(--am-line-soft); }
   #am-app .am-main { padding: 18px 20px 40px; }
-  #am-app .am-header { padding: 16px 20px 12px; }
+  #am-app .am-header { padding: 14px 20px; }
   #am-app .am-footer { padding: 14px 20px 20px; }
 }
 

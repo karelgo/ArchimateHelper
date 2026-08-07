@@ -9,12 +9,37 @@
        The chip itself is aria-hidden; this only speaks once saving settles. -->
   <p class="am-sr-only" id="am-live" role="status" aria-live="polite"></p>
   <header class="am-header">
-    <div>
-      <h1 id="am-project-name">ArchiMate Viewpoint Interviewer</h1>
-      <p id="am-project-purpose" class="am-subtle">
-        An interview that turns what you know about your project into ArchiMate
-        viewpoints and a draw.io file.
-      </p>
+    <div class="am-brand">
+      <!-- ===================================================================
+           UWV LOGO - REPLACE THIS ONE ELEMENT WITH THE OFFICIAL ASSET.
+
+           What is below is a reconstruction drawn from a picture of the mark.
+           It is close, not exact, and it is not the trademark. Before this goes
+           to real users, get the official SVG from the UWV huisstijl / brand
+           portal and paste its contents in place of this <svg>, keeping
+           class="am-logo" and the role/aria-label. Nothing else needs to change.
+
+           It has to be inline SVG (or a data: URI) rather than a linked file:
+           SPEC.md section 3 forbids external requests, and in Dataiku the HTML
+           tab cannot reference a bundled image anyway.
+
+           The blue is #0078d2 - UWV's own --color-brand-primary token, not a
+           colour picked off a screenshot.
+           =================================================================== -->
+      <svg class="am-logo" viewBox="0 0 100 100" role="img" aria-label="UWV" focusable="false">
+        <rect width="100" height="100" fill="#0078d2"/>
+        <path d="M 29.50 88.51 A 41 41 0 1 1 82.31 27.76 L 71.28 36.38 A 27 27 0 1 0 36.50 76.38 Z" fill="#ffffff"/>
+        <path d="M 87.43 23.76 L 64.90 22.44 L 66.15 40.38 Z" fill="#ffffff"/>
+        <text x="56" y="74" fill="#ffffff" font-family="UWVWerkKop, Verdana, sans-serif"
+              font-size="31" font-weight="700" text-anchor="middle">uwv</text>
+      </svg>
+      <div>
+        <h1 id="am-project-name">ArchiMate Viewpoint Interviewer</h1>
+        <p id="am-project-purpose" class="am-subtle">
+          An interview that turns what you know about your project into ArchiMate
+          viewpoints and a draw.io file.
+        </p>
+      </div>
     </div>
     <div class="am-header-side">
       <span id="am-save-indicator" class="am-save" aria-hidden="true">Ready</span>

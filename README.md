@@ -133,6 +133,22 @@ Adding one means adding a record to `app/viewpoints/registry.py` and nothing
 else. A viewpoint holding more than 25 elements is split into a summary page
 plus detail pages grouped by its dominant relationship, and the page says so.
 
+## Styling
+
+UWV house style, using the organisation's own design tokens read from their
+Beagle design system rather than colours picked off a screenshot; every variable
+in `frontend/app.css` names the token it came from. Two UWV tokens are
+deliberately **not** adopted because they fail WCAG AA — their focus colour
+(2.12:1) and their warning colour (3.17:1); see `docs/decisions.md`.
+
+The logo in `frontend/body.html` is a **reconstruction and should be replaced
+with the official asset** — it sits in one marked block and is a single paste to
+swap. It must stay inline SVG: the app makes no external requests, and the
+Dataiku HTML tab cannot reference a bundled image.
+
+The **diagram** colours are not styled — they are the ArchiMate 3.2 standard's
+and stay that way.
+
 ## Accessibility
 
 Built to WCAG 2.2 AA: focus indicators at 9.7:1 with a light inner ring, form

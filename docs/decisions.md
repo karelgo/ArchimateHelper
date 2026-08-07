@@ -348,6 +348,45 @@ citizens doing unfamiliar transactions; this is an expert tool for architects
 doing familiar work, where grouping by layer matches how they already think and
 one-per-page would turn 62 questions into 62 screens.
 
+### UWV house style
+
+The palette is UWV's own, read out of their Beagle design system
+(`https://www.uwv.nl/assets-uwv/beagle/<version>/beagle.css`) rather than sampled
+off a screenshot, and each variable in `app.css` carries the token name it came
+from so it can be traced back. `--color-brand-primary` `#0078d2` is the blue;
+the header is a solid brand band, which is what UWV themselves use above a form
+flow (`--forms-flow-header-background-color`).
+
+**Two UWV tokens were deliberately not adopted**, because they fail the standard
+a Dutch public body is held to and the legal obligation outranks brand
+consistency:
+
+| Token | Value | Measured | Used instead |
+|---|---|---|---|
+| `--color-base-focus-outline` | `#8ab3fb` | 2.12:1 on white, needs 3:1 | `--color-brand-primary-dark` `#154579`, 9.73:1 |
+| `--color-status-warning` | `#e65100` | 3.17:1 on its own background, needs 4.5:1 | `#a83c00`, same hue, 5.31:1 |
+
+Worth raising with whoever owns the design system: those two tokens will fail an
+audit wherever else they are used. Everything else is UWV's, unchanged, and the
+whole palette was re-measured afterwards - 23 pairs, no failures.
+
+**The fonts are named but not fetched.** UWVWerk and UWVWerkKop are licensed
+webfonts; SPEC.md section 3 forbids external requests, so the stack is
+`UWVWerk, Verdana, Geneva, sans-serif` - it uses the real font where it happens
+to be installed and otherwise falls back to Verdana, which is UWV's own declared
+fallback.
+
+**The diagram colours are untouched.** The ArchiMate layer fills and strokes are
+the ArchiMate 3.2 standard's, not a brand choice, and a reviewer opening the
+`.drawio` expects the standard colours. Only the application chrome is UWV-styled.
+The golden files being byte-identical after this change is the proof.
+
+**The logo is a reconstruction, not the trademark.** It was drawn from the
+picture supplied, it is close but not exact, and it sits in one clearly marked
+block in `body.html` so the official asset can replace it in a single paste. It
+has to be inline SVG rather than a linked file: no external requests, and in
+Dataiku the HTML tab cannot reference a bundled image anyway.
+
 ### Repository layout
 
 Built at the repository root rather than inside a nested `archimate-interviewer/`
