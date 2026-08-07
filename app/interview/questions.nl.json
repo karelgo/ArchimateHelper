@@ -780,7 +780,7 @@
       "index": 7,
       "title": "Hoe het samenhangt",
       "layer": null,
-      "blurb": "Verbind nu wat je al hebt benoemd. Elk raster biedt alleen verbindingen die in ArchiMate zijn toegestaan, dus je kunt niets tekenen dat een reviewer afkeurt.",
+      "blurb": "Kies een element en geef aan waarmee het verbonden is. Alleen verbindingen die in ArchiMate zijn toegestaan worden aangeboden, dus je kunt niets tekenen dat een reviewer afkeurt.",
       "questions": [
         {
           "id": "rel_actor_performs_process",
@@ -797,7 +797,8 @@
             "BusinessFunction",
             "BusinessService"
           ],
-          "default_relationship": "assignment"
+          "default_relationship": "assignment",
+          "subject_prompt": "Welk werk voert dit uit?"
         },
         {
           "id": "rel_process_sequence",
@@ -815,7 +816,8 @@
             "BusinessFunction",
             "BusinessEvent"
           ],
-          "default_relationship": "triggering"
+          "default_relationship": "triggering",
+          "subject_prompt": "Wat activeert dit hierna?"
         },
         {
           "id": "rel_service_serves_process",
@@ -831,7 +833,8 @@
             "BusinessActor",
             "BusinessRole"
           ],
-          "default_relationship": "serving"
+          "default_relationship": "serving",
+          "subject_prompt": "Welke processen of rollen gebruiken deze dienst?"
         },
         {
           "id": "rel_product_bundles",
@@ -847,7 +850,8 @@
             "Contract",
             "ApplicationService"
           ],
-          "default_relationship": "aggregation"
+          "default_relationship": "aggregation",
+          "subject_prompt": "Welke diensten en voorwaarden bundelt dit product?"
         },
         {
           "id": "rel_app_supports_process",
@@ -864,7 +868,8 @@
             "BusinessFunction",
             "BusinessService"
           ],
-          "default_relationship": "serving"
+          "default_relationship": "serving",
+          "subject_prompt": "Welk bedrijfswerk ondersteunt dit?"
         },
         {
           "id": "rel_app_to_app",
@@ -880,7 +885,8 @@
           "target_types": [
             "ApplicationComponent"
           ],
-          "default_relationship": "serving"
+          "default_relationship": "serving",
+          "subject_prompt": "Welke andere applicaties bedient dit?"
         },
         {
           "id": "rel_app_accesses_data",
@@ -900,7 +906,8 @@
             "BusinessObject"
           ],
           "default_relationship": "access",
-          "access_modes": true
+          "access_modes": true,
+          "subject_prompt": "Welke gegevens leest of schrijft dit?"
         },
         {
           "id": "rel_node_hosts_app",
@@ -916,7 +923,8 @@
             "ApplicationComponent",
             "Artifact"
           ],
-          "default_relationship": "assignment"
+          "default_relationship": "assignment",
+          "subject_prompt": "Wat draait hierop?"
         },
         {
           "id": "rel_node_contains",
@@ -932,7 +940,8 @@
             "SystemSoftware",
             "Node"
           ],
-          "default_relationship": "composition"
+          "default_relationship": "composition",
+          "subject_prompt": "Waar is dit platform uit opgebouwd?"
         },
         {
           "id": "rel_tech_serves_app",
@@ -949,7 +958,8 @@
             "ApplicationService",
             "Node"
           ],
-          "default_relationship": "serving"
+          "default_relationship": "serving",
+          "subject_prompt": "Welke applicaties of platformen gebruiken dit?"
         },
         {
           "id": "rel_capability_realized",
@@ -967,7 +977,8 @@
             "Capability",
             "ValueStream"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Welke capability maakt dit mogelijk?"
         },
         {
           "id": "rel_value_stream_sequence",
@@ -981,7 +992,8 @@
           "target_types": [
             "ValueStream"
           ],
-          "default_relationship": "triggering"
+          "default_relationship": "triggering",
+          "subject_prompt": "Welke stap komt hierna?"
         },
         {
           "id": "rel_requirement_realizes",
@@ -1001,7 +1013,8 @@
             "Outcome",
             "Driver"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Welk principe of doel dient dit?"
         },
         {
           "id": "rel_driver_from_stakeholder",
@@ -1018,7 +1031,8 @@
             "Outcome",
             "Assessment"
           ],
-          "default_relationship": "association"
+          "default_relationship": "association",
+          "subject_prompt": "Welke drijfveren of doelen gaan deze belanghebbende aan?"
         },
         {
           "id": "rel_assessment_influences",
@@ -1034,7 +1048,8 @@
             "Goal",
             "Requirement"
           ],
-          "default_relationship": "influence"
+          "default_relationship": "influence",
+          "subject_prompt": "Wat raakt deze bevinding?"
         },
         {
           "id": "rel_realizes_goal",
@@ -1055,7 +1070,8 @@
             "Outcome",
             "Principle"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Aan welke eis of welk doel voldoet dit?"
         },
         {
           "id": "rel_workpackage_delivers",
@@ -1069,7 +1085,8 @@
           "target_types": [
             "Deliverable"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Wat levert dit werkpakket op?"
         },
         {
           "id": "rel_deliverable_reaches_plateau",
@@ -1083,7 +1100,8 @@
           "target_types": [
             "Plateau"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Welke stabiele toestand bereikt dit product?"
         },
         {
           "id": "rel_plateau_sequence",
@@ -1098,7 +1116,8 @@
             "Plateau",
             "Gap"
           ],
-          "default_relationship": "triggering"
+          "default_relationship": "triggering",
+          "subject_prompt": "Welke toestand komt hierna?"
         },
         {
           "id": "rel_object_structure",
@@ -1119,7 +1138,8 @@
             "Product",
             "Contract"
           ],
-          "default_relationship": "realization"
+          "default_relationship": "realization",
+          "subject_prompt": "Waar is deze informatie onderdeel van?"
         }
       ]
     },

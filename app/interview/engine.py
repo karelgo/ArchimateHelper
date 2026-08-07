@@ -174,6 +174,79 @@ def grid_default(question, source_type, target_type):
     return allowed[0]
 
 
+def connect_subjects(model, questionnaire, messages=None):
+    """The relationship step pivoted from grids to source elements.
+
+    The stored answers do not change shape at all: they stay keyed by grid
+    question id, exactly as the matrix wrote them. This only reorganises the
+    same information so the front end can ask about one element at a time,
+    which turns "consider 753 cells" into "answer a handful of questions about
+    this thing, then move on".
+    """
+    messages = messages or i18n.load()
+    grids = [
+        grid
+        for grid in questionnaire.relationship_grids()
+        if question_is_visible(model, questionnaire, grid)
+    ]
+
+    chosen = {}
+    for grid in grids:
+        for entry in model.answers.get(grid.id) or []:
+            chosen[(grid.id, entry.get("source"), entry.get("target"))] = entry
+
+    subjects = []
+    for element in model.elements:
+        groups = []
+        for grid in grids:
+            if element.type not in set(grid.resolved_source_types()):
+                continue
+            _, targets = grid_candidates(model, grid)
+            rows = []
+            for target in targets:
+                if target.id == element.id:
+                    continue
+                allowed = rel.allowed_relationships(element.type, target.type)
+                picked = chosen.get((grid.id, element.id, target.id))
+                rows.append(
+                    {
+                        "id": target.id,
+                        "name": target.name,
+                        "type": target.type,
+                        "type_label": messages.t("element.%s.label" % target.type),
+                        "allowed": allowed,
+                        "exact": rel.is_exact_pair(element.type, target.type),
+                        "default": grid_default(grid, element.type, target.type),
+                        "selected": bool(picked),
+                        "selected_type": (picked or {}).get("type"),
+                        "access_mode": (picked or {}).get("access_mode"),
+                    }
+                )
+            if rows:
+                groups.append(
+                    {
+                        "question_id": grid.id,
+                        "prompt": grid.subject_prompt or grid.prompt,
+                        "hint": grid.hint,
+                        "why": grid.why,
+                        "access_modes": grid.access_modes,
+                        "targets": rows,
+                        "chosen": len([r for r in rows if r["selected"]]),
+                    }
+                )
+        if not groups:
+            continue
+        subjects.append(
+            {
+                "element": _element_option(element, messages),
+                "groups": groups,
+                "chosen": sum(group["chosen"] for group in groups),
+                "options": sum(len(group["targets"]) for group in groups),
+            }
+        )
+    return subjects
+
+
 def _pair_options(sources, targets, question):
     """For every source/target type pair on this grid, the legal relationships."""
     out = {}

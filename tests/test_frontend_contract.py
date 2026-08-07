@@ -96,11 +96,14 @@ def test_local_layout_is_the_only_file_that_wires_the_three_together():
 
 
 def test_every_element_id_used_by_app_js_exists_in_body_html():
+    """A $("id") must resolve, either from the fragment or from a node app.js made."""
     body = read("body.html")
     script = read("app.js")
     referenced = set(re.findall(r"\$\(\"([^\"]+)\"\)", script))
     present = set(re.findall(r'id="([^"]+)"', body))
-    missing = sorted(referenced - present)
+    # Ids app.js creates itself, e.g. el("h3", { id: "am-connect-subject" }).
+    created = set(re.findall(r'id:\s*"([^"]+)"', script))
+    missing = sorted(referenced - present - created)
     assert missing == [], missing
 
 

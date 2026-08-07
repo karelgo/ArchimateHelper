@@ -93,6 +93,9 @@ class Question(object):
         self.source_layers = raw.get("source_layers") or []
         self.target_layers = raw.get("target_layers") or []
         self.default_relationship = raw.get("default_relationship")
+        # Matrix prompts read "which X connects to which Y"; the per-element
+        # screen needs the same question asked of one subject at a time.
+        self.subject_prompt = raw.get("subject_prompt", "")
         self.access_modes = bool(raw.get("access_modes", False))
 
     @property
@@ -138,6 +141,7 @@ class Question(object):
                     "target_layers": list(self.target_layers),
                     "default_relationship": self.default_relationship,
                     "access_modes": self.access_modes,
+                    "subject_prompt": self.subject_prompt,
                 }
             )
         if self.element_type:
@@ -374,6 +378,8 @@ class Questionnaire(object):
                     problems.append("%s: layer %r is unknown" % (where, layer))
             if not question.default_relationship:
                 problems.append("%s: needs a default_relationship" % where)
+            if not question.subject_prompt:
+                problems.append("%s: needs a subject_prompt" % where)
 
         return problems
 

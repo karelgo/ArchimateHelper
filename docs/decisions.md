@@ -293,6 +293,61 @@ Asked for after the build. Implemented as a locale layer rather than a fork.
   verb.** "grouped by realization relationships" is a technical grouping label;
   "grouped by realizes relationships" reads like a mistake in either language.
 
+### The relationship step is per-element, not a matrix
+
+The first design was a matrix per grid: sources as rows, targets as columns, a
+`<select>` at each intersection. Measured on the 62-element sample it produced
+**705 tab stops, 620 selects and 11.7 screens of scrolling on a single page**,
+and it asked the user to consider 753 possibilities in order to record about 40
+facts. Almost every cell was answered "no".
+
+It is now one source element at a time: a jump list, the element's name, and a
+`<fieldset>` per applicable question with a checkbox per legal target. Same
+screen, measured again: **38 tab stops, 8 checkboxes, one screen of scroll**.
+
+- **The stored answers did not change at all.** They are still keyed by grid
+  question id with the same `{source, target, type, access_mode}` shape, so the
+  engine, the legality table, the export and every golden file are untouched.
+  `engine.connect_subjects()` pivots the same data; `/api/session/<id>/connect`
+  serves it. The redesign is presentation only, which is why it was safe.
+- **A jump list, not just Previous/Next.** 57 subjects is too many to march
+  through, and somebody who knows their model wants to go straight to the one
+  they care about. The list doubles as progress ("30 of 57 elements have at
+  least one connection").
+- **The grids needed a second phrasing.** A matrix prompt ("which application
+  supports which piece of business work?") does not work when the subject is
+  already on screen, so each grid gained a `subject_prompt` in both languages
+  ("which business work does this support?").
+
+### Accessibility: WCAG 2.2 AA
+
+Treated as a requirement rather than a nicety - UWV is a public body, and the
+Dutch implementation of the EU Web Accessibility Directive covers new public
+sector applications. What was wrong and what was done:
+
+| Was | Now | Criterion |
+|---|---|---|
+| Focus ring 1.86:1 | 9.69:1, 3px, offset, with a white inner ring so it also clears the dark primary button | 1.4.11, 2.4.11 |
+| Input and card borders 1.35:1 | 4.06:1 | 1.4.11 |
+| `min-width: 1024px`, no reflow | reflows to 320px, rail stacks to chips, no horizontal page scroll | 1.4.10 |
+| Errors global, not linked to a field | inline, with focus moved to what failed | 3.3.1 |
+| Step change silent, focus stranded | focus moves to the step heading, which is announced, and the page scrolls to top | 4.1.3, 2.4.3 |
+| No skip link | skip link to `#am-main` | 2.4.1 |
+| Save chip announced on every keystroke | chip is `aria-hidden`; a separate polite region speaks only when saving settles | 4.1.3 |
+
+Two further fixes that are usability rather than compliance: **Remove now offers
+an undo** rather than silently dropping an element and its connections (an undo
+beats a confirmation dialog, because it does not interrupt the removals that
+were meant), and the app sets `lang` on its own root instead of on
+`document.documentElement`, which inside DSS was relabelling the whole Dataiku
+console as Dutch.
+
+**Deliberately not changed:** the questions are still grouped by layer rather
+than one-per-page. GOV.UK's "one thing per page" comes from research with
+citizens doing unfamiliar transactions; this is an expert tool for architects
+doing familiar work, where grouping by layer matches how they already think and
+one-per-page would turn 62 questions into 62 screens.
+
 ### Repository layout
 
 Built at the repository root rather than inside a nested `archimate-interviewer/`

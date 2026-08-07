@@ -4,6 +4,10 @@
   from their own tabs; run_local.py wraps this fragment in local_layout.html.
 -->
 <div id="am-app">
+  <a class="am-skip" id="am-skip" href="#am-main">Skip to the questions</a>
+  <!-- Polite region for status the visible chip should not chatter about.
+       The chip itself is aria-hidden; this only speaks once saving settles. -->
+  <p class="am-sr-only" id="am-live" role="status" aria-live="polite"></p>
   <header class="am-header">
     <div>
       <h1 id="am-project-name">ArchiMate Viewpoint Interviewer</h1>
@@ -13,7 +17,7 @@
       </p>
     </div>
     <div class="am-header-side">
-      <span id="am-save-indicator" class="am-save" role="status" aria-live="polite">Ready</span>
+      <span id="am-save-indicator" class="am-save" aria-hidden="true">Ready</span>
       <span id="am-session-id" class="am-session"></span>
     </div>
   </header>
@@ -29,7 +33,7 @@
       </div>
     </nav>
 
-    <main class="am-main" id="am-main">
+    <main class="am-main" id="am-main" tabindex="-1">
       <!-- Start / resume ------------------------------------------------- -->
       <section id="am-screen-start" class="am-screen" aria-labelledby="am-start-title">
         <h2 id="am-start-title">Start an interview</h2>
@@ -64,7 +68,7 @@
       <!-- One interview step --------------------------------------------- -->
       <section id="am-screen-step" class="am-screen" hidden aria-labelledby="am-step-title">
         <p class="am-step-counter" id="am-step-counter"></p>
-        <h2 id="am-step-title"></h2>
+        <h2 id="am-step-title" tabindex="-1"></h2>
         <p class="am-subtle" id="am-step-blurb"></p>
         <div id="am-questions" class="am-questions"></div>
         <div class="am-nav">
@@ -76,7 +80,7 @@
       <!-- Review ---------------------------------------------------------- -->
       <section id="am-screen-review" class="am-screen" hidden aria-labelledby="am-review-title">
         <p class="am-step-counter" id="am-review-counter"></p>
-        <h2 id="am-review-title">Review and generate</h2>
+        <h2 id="am-review-title" tabindex="-1">Review and generate</h2>
         <p class="am-subtle" id="am-review-help">
           Correct any name, status or owner below, then generate. Types and
           layers are fixed: changing one would break the connections you already
@@ -94,7 +98,7 @@
 
       <!-- Results --------------------------------------------------------- -->
       <section id="am-screen-results" class="am-screen" hidden aria-labelledby="am-results-title">
-        <h2 id="am-results-title">Your viewpoints</h2>
+        <h2 id="am-results-title" tabindex="-1">Your viewpoints</h2>
         <div id="am-results-actions" class="am-actions">
           <button type="button" id="am-download-drawio" class="am-button am-button-primary">
             Download .drawio

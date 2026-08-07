@@ -113,6 +113,26 @@
     node.textContent = text;
   }
 
+  // The visible chip is aria-hidden and updates on every debounce; this only
+  // speaks when something is worth interrupting for, so a screen reader is not
+  // told "Saving… Saved" after every keystroke.
+  function announce(text) {
+    var node = $("am-live");
+    if (!node) return;
+    node.textContent = "";
+    window.setTimeout(function () { node.textContent = text; }, 60);
+  }
+
+  // Moving focus to the new heading is what tells a screen-reader user the
+  // screen changed at all; scrolling to the top is what tells everybody else.
+  function focusHeading(id, spoken) {
+    var node = $(id);
+    if (!node) return;
+    node.focus({ preventScroll: true });
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
+    if (spoken) announce(spoken);
+  }
+
   function request(path, options) {
     options = options || {};
     var init = { method: options.method || "GET", headers: {} };
@@ -298,6 +318,16 @@
     var container = $("am-questions");
     clear(container);
 
+    if (step.id === "relationships") {
+      renderConnect(step, container);
+      focusHeading("am-step-title", t("a11y.step_changed", {
+        title: step.title, index: state.stepIndex + 1, total: steps.length }));
+      $("am-prev").disabled = state.stepIndex === 0;
+      $("am-next").textContent =
+        state.stepIndex >= steps.length - 1 ? t("step.finish") : t("step.next");
+      return;
+    }
+
     if (!questions.length) {
       container.appendChild(el("div", { class: "am-empty" }, [
         t("step.nothing_here"),
@@ -312,6 +342,8 @@
     $("am-prev").disabled = state.stepIndex === 0;
     $("am-next").textContent =
       state.stepIndex >= steps.length - 1 ? t("step.finish") : t("step.next");
+    focusHeading("am-step-title", t("a11y.step_changed", {
+      title: step.title, index: state.stepIndex + 1, total: steps.length }));
   }
 
   function renderQuestion(question) {
@@ -653,14 +685,38 @@
           text: t("item.remove"),
           "aria-label": t("item.remove_aria", { index: index + 1 }),
           onclick: function () {
-            itemDraft(question).splice(index, 1);
+            var removed = itemDraft(question).splice(index, 1)[0];
             saveItems(question);
             redraw();
+            offerUndo(question, removed, index, redraw);
           }
         })
       ]),
       grid
     ]);
+  }
+
+  // Deleting an item also drops every connection attached to it, so there has
+  // to be a way back. Nielsen's "user control and freedom": an undo beats a
+  // confirmation dialog, because it does not interrupt the 99% of removals
+  // that were meant.
+  function offerUndo(question, removed, index, redraw) {
+    var host = $("am-error");
+    clear(host);
+    host.appendChild(el("span", { text: t("item.removed", { name: removed.name || "" }) }));
+    host.appendChild(el("button", {
+      type: "button",
+      class: "am-button am-button-small",
+      style: "margin-left:12px",
+      text: t("item.undo"),
+      onclick: function () {
+        itemDraft(question).splice(index, 0, removed);
+        saveItems(question);
+        redraw();
+        clearError();
+      }
+    }));
+    host.hidden = false;
   }
 
   function scheduleItemSave(question) {
@@ -678,7 +734,246 @@
     save(question.id, payload);
   }
 
-  // --- relationship_grid --------------------------------------------------
+
+  // ---------------------------------------------------------------------
+  // The connect screen: one source element at a time.
+  //
+  // The matrix this replaces asked the user to consider every source against
+  // every target - 753 cells on one screen for a 62-element model, 705 tab
+  // stops. This asks about one element at a time, so the working set is a
+  // handful of checkboxes and skipping an element is one action instead of
+  // leaving thirty selects on "no". The stored answers are unchanged: they are
+  // still keyed by grid question id, so the model, the legality rules and the
+  // export never learn that the screen was redesigned.
+  // ---------------------------------------------------------------------
+
+  function renderConnect(step, container) {
+    // The step blurb above already says what this screen is for; repeating it
+    // here would be the same sentence twice.
+    var host = el("div", {});
+    container.appendChild(host);
+
+    request("/api/session/" + state.sessionId + "/connect")
+      .then(function (payload) {
+        state.connect = { subjects: payload.subjects, index: state.connect ? state.connect.index : 0 };
+        if (state.connect.index >= payload.subjects.length) state.connect.index = 0;
+        drawConnect(host);
+      })
+      .catch(function (error) { showError(error.message, error.detail); });
+  }
+
+  function connectAnswers(questionId) {
+    // Rebuild one grid's answer from every subject, so a change to one element
+    // never drops connections recorded against another.
+    var out = [];
+    state.connect.subjects.forEach(function (subject) {
+      subject.groups.forEach(function (group) {
+        if (group.question_id !== questionId) return;
+        group.targets.forEach(function (target) {
+          if (!target.selected) return;
+          var entry = { source: subject.element.id, target: target.id };
+          if (target.selected_type) entry.type = target.selected_type;
+          if (group.access_modes && target.access_mode) entry.access_mode = target.access_mode;
+          out.push(entry);
+        });
+      });
+    });
+    return out;
+  }
+
+  function drawConnect(host) {
+    clear(host);
+    var subjects = state.connect.subjects;
+    if (!subjects.length) {
+      host.appendChild(el("div", { class: "am-empty", text: t("connect.nothing_to_connect") }));
+      return;
+    }
+    var index = state.connect.index;
+    var subject = subjects[index];
+    var done = subjects.filter(function (s) { return s.chosen > 0; }).length;
+
+    host.appendChild(el("p", {
+      class: "am-connect-progress",
+      text: t("connect.progress", { done: done, total: subjects.length })
+    }));
+
+    // Jump list: 57 elements is too many to march through, and somebody who
+    // knows their model wants to go straight to the one they care about.
+    var jumpId = "am-connect-jump";
+    var jump = el("select", {
+      id: jumpId,
+      onchange: function (event) {
+        state.connect.index = parseInt(event.target.value, 10);
+        drawConnect(host);
+      }
+    }, subjects.map(function (s, i) {
+      return el("option", {
+        value: String(i),
+        text: s.element.name + " — " + s.element.type_label +
+          " (" + (s.chosen ? t(s.chosen === 1 ? "connect.chosen_one" : "connect.chosen_many",
+            { count: s.chosen }) : t("connect.chosen_none")) + ")"
+      });
+    }));
+    jump.value = String(index);
+    host.appendChild(el("div", { class: "am-field am-connect-jump" }, [
+      el("label", { for: jumpId, text: t("connect.jump") }), jump
+    ]));
+
+    host.appendChild(el("div", { class: "am-connect-head" }, [
+      el("div", {}, [
+        el("h3", { class: "am-connect-subject", id: "am-connect-subject", tabindex: "-1",
+                   text: subject.element.name }),
+        el("span", { class: "am-connect-type", text: subject.element.type_label })
+      ]),
+      el("span", {
+        class: "am-connect-counter",
+        text: t("connect.subject_counter", { index: index + 1, total: subjects.length })
+      })
+    ]));
+
+    subject.groups.forEach(function (group) {
+      host.appendChild(connectGroup(subject, group, host));
+    });
+
+    host.appendChild(el("div", { class: "am-nav" }, [
+      el("button", {
+        type: "button", class: "am-button", disabled: index === 0,
+        text: t("connect.previous"),
+        onclick: function () { state.connect.index -= 1; drawConnect(host); afterJump(); }
+      }),
+      el("button", {
+        type: "button", class: "am-button am-button-primary",
+        disabled: index >= subjects.length - 1,
+        text: t("connect.next"),
+        onclick: function () { state.connect.index += 1; drawConnect(host); afterJump(); }
+      })
+    ]));
+  }
+
+  function afterJump() {
+    var heading = $("am-connect-subject");
+    if (heading) heading.focus({ preventScroll: true });
+  }
+
+  function connectGroup(subject, group, host) {
+    var fieldset = el("fieldset", { class: "am-group" });
+    fieldset.appendChild(el("legend", { text: group.prompt }));
+    if (group.hint) {
+      fieldset.appendChild(el("p", { class: "am-question-hint", text: group.hint }));
+    }
+    fieldset.appendChild(el("details", { class: "am-why" }, [
+      el("summary", { text: t("question.why") }),
+      el("p", { text: group.why })
+    ]));
+
+    var list = el("div", {});
+    var filterValue = "";
+
+    function draw() {
+      clear(list);
+      var shown = group.targets.filter(function (target) {
+        if (!filterValue) return true;
+        var needle = filterValue.toLowerCase();
+        return target.name.toLowerCase().indexOf(needle) !== -1 ||
+          target.type_label.toLowerCase().indexOf(needle) !== -1;
+      });
+      shown.forEach(function (target) {
+        list.appendChild(connectTarget(subject, group, target, host, draw));
+      });
+    }
+
+    if (group.targets.length > 8) {
+      var filterId = "filter-" + group.question_id + "-" + subject.element.id;
+      var filter = el("input", {
+        type: "text", id: filterId, placeholder: t("connect.filter_placeholder"),
+        oninput: function (event) { filterValue = event.target.value; draw(); }
+      });
+      fieldset.appendChild(el("div", { class: "am-field" }, [
+        el("label", { for: filterId, text: t("connect.filter") }), filter
+      ]));
+    }
+
+    draw();
+    fieldset.appendChild(list);
+    return fieldset;
+  }
+
+  function connectTarget(subject, group, target, host, redrawList) {
+    var boxId = "c-" + group.question_id + "-" + subject.element.id + "-" + target.id;
+    var detail = el("div", { class: "am-target-detail" });
+
+    function save() {
+      state.exportPayload = null;
+      var chosen = 0;
+      state.connect.subjects.forEach(function (s) {
+        s.chosen = s.groups.reduce(function (n, g) {
+          g.chosen = g.targets.filter(function (x) { return x.selected; }).length;
+          return n + g.chosen;
+        }, 0);
+      });
+      save_answer(group.question_id, connectAnswers(group.question_id));
+      return chosen;
+    }
+
+    function drawDetail() {
+      clear(detail);
+      if (!target.selected) return;
+      // Only offer a relationship choice when there is genuinely a choice.
+      if (target.allowed.length > 1 && !(group.access_modes && target.allowed[0] === "access")) {
+        var selId = boxId + "-rel";
+        var select = el("select", {
+          id: selId,
+          "aria-label": t("connect.as") + " — " + target.name,
+          onchange: function (event) { target.selected_type = event.target.value; save(); }
+        }, target.allowed.map(function (name) {
+          return el("option", { value: name, text: state.catalogue.relationship_labels[name] || name });
+        }));
+        select.value = target.selected_type || target.default;
+        detail.appendChild(el("span", { class: "am-target-type", text: t("connect.as") }));
+        detail.appendChild(select);
+      }
+      if (group.access_modes) {
+        var modeId = boxId + "-mode";
+        var modes = el("select", {
+          id: modeId,
+          "aria-label": target.name,
+          onchange: function (event) { target.access_mode = event.target.value; save(); }
+        }, ["read", "write", "readwrite"].map(function (mode) {
+          return el("option", { value: mode, text: t("connect.access_" + mode) });
+        }));
+        modes.value = target.access_mode || "readwrite";
+        if (!target.access_mode) target.access_mode = modes.value;
+        detail.appendChild(modes);
+      }
+      if (!target.exact) {
+        detail.appendChild(el("span", { class: "am-target-type", text: t("connect.no_exact") }));
+      }
+    }
+
+    var box = el("input", {
+      type: "checkbox",
+      id: boxId,
+      onchange: function (event) {
+        target.selected = event.target.checked;
+        if (target.selected && !target.selected_type) target.selected_type = target.default;
+        drawDetail();
+        save();
+      }
+    });
+    box.checked = !!target.selected;
+    drawDetail();
+
+    return el("div", { class: "am-target" }, [
+      box,
+      el("label", { for: boxId }, [
+        el("span", { text: target.name }),
+        el("span", { class: "am-target-type", text: target.type_label })
+      ]),
+      detail
+    ]);
+  }
+
+  // --- relationship_grid (kept for reference; the connect screen replaces it) ---
 
   var GRID_LIMIT = 25;
 
@@ -851,6 +1146,8 @@
   // Saving
   // ---------------------------------------------------------------------
 
+  function save_answer(questionId, value) { return save(questionId, value); }
+
   function scheduleSave(questionId, value, delay) {
     clearTimeout(state.saveTimers[questionId]);
     setSaveState("saving", t("save.unsaved"));
@@ -939,6 +1236,7 @@
       ]));
     }
 
+    focusHeading("am-review-title");
     setBusy(true, t("busy.loading_model"));
     request("/api/session/" + state.sessionId + "/step/review")
       .then(function (payload) { renderReviewTable(payload.elements); })
@@ -1037,6 +1335,7 @@
         applyState(payload.state);
         renderResults(payload);
         showScreen("am-screen-results");
+        focusHeading("am-results-title");
       })
       .catch(function (error) { showError(error.message, error.detail); })
       .then(function () { setBusy(false); });
@@ -1256,7 +1555,11 @@
     });
     var resumeInput = $("am-resume-id");
     if (resumeInput) resumeInput.placeholder = t("start.session_id_placeholder");
-    document.documentElement.lang = state.catalogue.locale || "en";
+    // Scope the language to this app. In Dataiku the surrounding page is DSS's,
+    // and stamping <html lang> would relabel the whole console.
+    $("am-app").setAttribute("lang", state.catalogue.locale || "en");
+    var skip = $("am-skip");
+    if (skip) skip.textContent = t("a11y.skip");
   }
 
   function init() {

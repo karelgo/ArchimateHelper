@@ -421,6 +421,28 @@ def import_model(session_id):
     return jsonify({"ok": True, "state": _state(model)})
 
 
+@api.route("/api/session/<session_id>/connect", methods=["GET"])
+def connect(session_id):
+    """The relationship step, pivoted to one source element at a time.
+
+    Read-only. Answers are still written through /answer keyed by grid question
+    id, so the stored document, the legality rules and the export are untouched.
+    """
+    bundle = services()
+    model = _load(session_id)
+    step = bundle.questionnaire.step("relationships")
+    return jsonify(
+        {
+            "step": engine.step_state(
+                model, bundle.questionnaire, step, bundle.config.messages
+            ),
+            "subjects": engine.connect_subjects(
+                model, bundle.questionnaire, bundle.config.messages
+            ),
+        }
+    )
+
+
 @api.route("/api/session/<session_id>/suggest", methods=["POST"])
 def suggest(session_id):
     """Propose candidate items for one item_list question.

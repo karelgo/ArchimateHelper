@@ -15,7 +15,9 @@
           "hint": "The name people in your organisation would recognise.",
           "why": "It goes on the title block of every diagram page and at the top of the summary.",
           "required": true,
-          "maps_to": {"field": "project.name"},
+          "maps_to": {
+            "field": "project.name"
+          },
           "placeholder": "Claims platform renewal"
         },
         {
@@ -25,7 +27,9 @@
           "hint": "Plain language, no jargon. One sentence is enough.",
           "why": "Used as the purpose line in the summary and on the scope line of every page.",
           "required": true,
-          "maps_to": {"field": "project.purpose"},
+          "maps_to": {
+            "field": "project.purpose"
+          },
           "placeholder": "Replace the mainframe claims engine with a supported platform before support ends."
         },
         {
@@ -35,7 +39,9 @@
           "hint": "If nobody has to decide anything, the diagrams have no job to do.",
           "why": "Drives which viewpoints matter. It is quoted in the summary so reviewers know what they are being asked to judge.",
           "required": false,
-          "maps_to": {"field": "project.decision"},
+          "maps_to": {
+            "field": "project.decision"
+          },
           "placeholder": "Whether to buy a package or extend the existing system."
         },
         {
@@ -45,7 +51,9 @@
           "hint": "Pick everyone who has to understand or approve the result.",
           "why": "Each viewpoint names its intended audience; this is how the summary tells you which pages are for whom.",
           "required": false,
-          "maps_to": {"field": "project.audience"},
+          "maps_to": {
+            "field": "project.audience"
+          },
           "options": [
             "executive sponsor",
             "business owner",
@@ -67,7 +75,9 @@
           "hint": "Name the systems, processes or departments you are actually changing.",
           "why": "Printed on the scope line of every diagram page so nobody argues about boundaries later.",
           "required": false,
-          "maps_to": {"field": "project.scope_in"}
+          "maps_to": {
+            "field": "project.scope_in"
+          }
         },
         {
           "id": "project_scope_out",
@@ -76,7 +86,9 @@
           "hint": "The things people will assume are included unless you say otherwise.",
           "why": "Also printed on the scope line. Saying what you are not doing prevents most review comments.",
           "required": false,
-          "maps_to": {"field": "project.scope_out"}
+          "maps_to": {
+            "field": "project.scope_out"
+          }
         },
         {
           "id": "project_horizon",
@@ -85,7 +97,9 @@
           "hint": "Roughly when the described situation is meant to be true.",
           "why": "Shown in the summary header so a reader knows whether they are looking at today or a future state.",
           "required": false,
-          "maps_to": {"field": "project.horizon"},
+          "maps_to": {
+            "field": "project.horizon"
+          },
           "options": [
             "now (0-6 months)",
             "next (6-18 months)",
@@ -101,16 +115,43 @@
           "hint": "Unpick anything you have nothing to say about. Skipped parts are left out entirely rather than shown empty.",
           "why": "Any part you unpick is skipped completely, and the viewpoints that need it are reported as not generated with the reason.",
           "required": false,
-          "maps_to": {"field": "layers_in_scope"},
+          "maps_to": {
+            "field": "layers_in_scope"
+          },
           "options": [
-            {"value": "motivation", "label": "Why: stakeholders, drivers, goals, requirements"},
-            {"value": "strategy", "label": "What we are able to do: capabilities, resources, value streams"},
-            {"value": "business", "label": "How the business works: people, processes, services"},
-            {"value": "application", "label": "Applications: systems, services, interfaces, data"},
-            {"value": "technology", "label": "Technology: servers, software, networks, files"},
-            {"value": "implementation", "label": "Getting there: work packages, deliverables, milestones"}
+            {
+              "value": "motivation",
+              "label": "Why: stakeholders, drivers, goals, requirements"
+            },
+            {
+              "value": "strategy",
+              "label": "What we are able to do: capabilities, resources, value streams"
+            },
+            {
+              "value": "business",
+              "label": "How the business works: people, processes, services"
+            },
+            {
+              "value": "application",
+              "label": "Applications: systems, services, interfaces, data"
+            },
+            {
+              "value": "technology",
+              "label": "Technology: servers, software, networks, files"
+            },
+            {
+              "value": "implementation",
+              "label": "Getting there: work packages, deliverables, milestones"
+            }
           ],
-          "default": ["motivation", "strategy", "business", "application", "technology", "implementation"]
+          "default": [
+            "motivation",
+            "strategy",
+            "business",
+            "application",
+            "technology",
+            "implementation"
+          ]
         },
         {
           "id": "project_assumptions",
@@ -119,8 +160,14 @@
           "hint": "Anything you were told second-hand, or believe but have not checked.",
           "why": "Collected into an assumption register in the summary, and shown as a note on the diagram pages.",
           "required": false,
-          "maps_to": {"collection": "assumptions"},
-          "fields": ["name", "owner", "description"],
+          "maps_to": {
+            "collection": "assumptions"
+          },
+          "fields": [
+            "name",
+            "owner",
+            "description"
+          ],
           "field_labels": {
             "name": "The assumption",
             "owner": "Who can confirm it?",
@@ -144,7 +191,11 @@
           "hint": "These become Stakeholders in the motivation layer.",
           "why": "Needed for the Stakeholder viewpoint, and every viewpoint names who it is for.",
           "element_type": "Stakeholder",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a stakeholder"
         },
         {
@@ -154,7 +205,11 @@
           "hint": "These become Drivers in the motivation layer.",
           "why": "Drivers are the top of the chain that explains why every later element exists.",
           "element_type": "Driver",
-          "fields": ["name", "description", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "criticality"
+          ],
           "add_label": "Add a driver"
         },
         {
@@ -165,7 +220,10 @@
           "why": "Assessments show the reasoning between a pressure and a goal, which is usually the first thing a reviewer questions.",
           "element_type": "Assessment",
           "depends_on": "mot_drivers",
-          "fields": ["name", "description"],
+          "fields": [
+            "name",
+            "description"
+          ],
           "add_label": "Add an assessment"
         },
         {
@@ -175,7 +233,11 @@
           "hint": "These become Goals in the motivation layer.",
           "why": "Goals anchor the Goal Realization viewpoint and give requirements something to point at.",
           "element_type": "Goal",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a goal"
         },
         {
@@ -186,7 +248,11 @@
           "why": "Outcomes are what you will be judged on, so they are shown next to the goals they realize.",
           "element_type": "Outcome",
           "depends_on": "mot_goals",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add an outcome"
         },
         {
@@ -196,7 +262,11 @@
           "hint": "These become Principles: general rules that apply beyond this project.",
           "why": "Principles are what a reviewer checks the design against, so requirements are drawn realizing them.",
           "element_type": "Principle",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a principle"
         },
         {
@@ -206,7 +276,12 @@
           "hint": "These become Requirements in the motivation layer.",
           "why": "The Requirements Realization viewpoint links each of these to the thing that satisfies it, which exposes the ones nothing satisfies.",
           "element_type": "Requirement",
-          "fields": ["name", "description", "owner", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
           "add_label": "Add a requirement"
         },
         {
@@ -216,7 +291,11 @@
           "hint": "These become Constraints: requirements you did not choose.",
           "why": "Constraints explain design choices that otherwise look arbitrary to a reviewer.",
           "element_type": "Constraint",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a constraint"
         }
       ]
@@ -235,7 +314,12 @@
           "hint": "These become Capabilities. An ability, not a department and not a system.",
           "why": "Two or more capabilities produce a Capability Map, which is usually the page an executive reads first.",
           "element_type": "Capability",
-          "fields": ["name", "description", "owner", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
           "add_label": "Add a capability"
         },
         {
@@ -246,7 +330,13 @@
           "why": "Resources are drawn as the things that make a capability possible.",
           "element_type": "Resource",
           "depends_on": "str_capabilities",
-          "fields": ["name", "description", "owner", "cost_build", "cost_run"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "cost_build",
+            "cost_run"
+          ],
           "add_label": "Add a resource"
         },
         {
@@ -256,7 +346,11 @@
           "hint": "These become Value Stream stages. Add them in order.",
           "why": "Two or more stages produce the Value Stream viewpoint, drawn left to right in the order you enter them.",
           "element_type": "ValueStream",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a stage",
           "ordered": true
         },
@@ -267,7 +361,10 @@
           "hint": "These become Courses of Action.",
           "why": "Recorded so the summary can state which options were on the table when the decision was made.",
           "element_type": "CourseOfAction",
-          "fields": ["name", "description"],
+          "fields": [
+            "name",
+            "description"
+          ],
           "add_label": "Add a course of action"
         }
       ]
@@ -286,7 +383,11 @@
           "hint": "These become Business Actors.",
           "why": "Actors are drawn next to the processes they carry out, which shows where handovers happen.",
           "element_type": "BusinessActor",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add an actor"
         },
         {
@@ -296,7 +397,10 @@
           "hint": "These become Business Roles. A role is a job someone does, not the person or team.",
           "why": "Roles let you show who does what without naming individuals, which keeps the diagram valid after a reorganisation.",
           "element_type": "BusinessRole",
-          "fields": ["name", "description"],
+          "fields": [
+            "name",
+            "description"
+          ],
           "add_label": "Add a role"
         },
         {
@@ -306,7 +410,13 @@
           "hint": "These become Business Processes. Add them in the order they run.",
           "why": "Business processes are what applications are drawn as supporting, so the Application Usage viewpoint needs at least one.",
           "element_type": "BusinessProcess",
-          "fields": ["name", "description", "owner", "status", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "status",
+            "criticality"
+          ],
           "add_label": "Add a process",
           "ordered": true
         },
@@ -317,7 +427,12 @@
           "hint": "These become Business Services: what an outsider can ask for.",
           "why": "Business services connect products to processes and are the backbone of the Product viewpoint.",
           "element_type": "BusinessService",
-          "fields": ["name", "description", "owner", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
           "add_label": "Add a service"
         },
         {
@@ -327,7 +442,12 @@
           "hint": "These become Business Objects: a claim, a policy, a customer record.",
           "why": "Business objects and data objects together produce the Information Structure viewpoint.",
           "element_type": "BusinessObject",
-          "fields": ["name", "description", "owner", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
           "add_label": "Add a business object"
         },
         {
@@ -337,7 +457,11 @@
           "hint": "These become Products: a bundle of services with terms attached.",
           "why": "A product plus a business service produces the Product viewpoint.",
           "element_type": "Product",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a product"
         }
       ]
@@ -356,7 +480,15 @@
           "hint": "These become Application Components. Include the ones you are replacing.",
           "why": "Almost every application viewpoint needs these, and the status you set here drives the colour of the outline.",
           "element_type": "ApplicationComponent",
-          "fields": ["name", "description", "status", "owner", "criticality", "cost_build", "cost_run"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "criticality",
+            "cost_build",
+            "cost_run"
+          ],
           "add_label": "Add an application"
         },
         {
@@ -367,7 +499,12 @@
           "why": "Application services are what business processes consume, so they carry the Application Usage viewpoint.",
           "element_type": "ApplicationService",
           "depends_on": "app_components",
-          "fields": ["name", "description", "status", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
           "add_label": "Add an application service"
         },
         {
@@ -378,7 +515,11 @@
           "why": "Interfaces are what the Application Cooperation viewpoint draws between systems.",
           "element_type": "ApplicationInterface",
           "depends_on": "app_components",
-          "fields": ["name", "description", "status"],
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
           "add_label": "Add an interface"
         },
         {
@@ -388,7 +529,13 @@
           "hint": "These become Data Objects.",
           "why": "Data objects show up in the Information Structure viewpoint and in the access relationships on the usage pages.",
           "element_type": "DataObject",
-          "fields": ["name", "description", "status", "owner", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "criticality"
+          ],
           "add_label": "Add a data object"
         },
         {
@@ -399,7 +546,10 @@
           "why": "A collaboration lets you show a group of systems acting as one without pretending it is a single application.",
           "element_type": "ApplicationCollaboration",
           "depends_on": "app_components",
-          "fields": ["name", "description"],
+          "fields": [
+            "name",
+            "description"
+          ],
           "add_label": "Add a collaboration"
         }
       ]
@@ -418,7 +568,13 @@
           "hint": "These become Nodes: servers, clusters, cloud platforms, managed services.",
           "why": "A node plus an application component produces the Deployment viewpoint.",
           "element_type": "Node",
-          "fields": ["name", "description", "status", "owner", "cost_run"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "cost_run"
+          ],
           "add_label": "Add a node"
         },
         {
@@ -429,7 +585,12 @@
           "why": "Shown inside the node that carries it, which is where version and support questions land.",
           "element_type": "SystemSoftware",
           "depends_on": "tech_nodes",
-          "fields": ["name", "description", "status", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
           "add_label": "Add system software"
         },
         {
@@ -439,7 +600,12 @@
           "hint": "These become Devices: laptops, scanners, machines on a factory floor.",
           "why": "Devices are drawn as part of the node they belong to. In ArchiMate 3.2 a device is no longer a kind of node, so the two are related explicitly.",
           "element_type": "Device",
-          "fields": ["name", "description", "status", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
           "add_label": "Add a device"
         },
         {
@@ -449,7 +615,12 @@
           "hint": "These become Technology Services: storage, messaging, authentication.",
           "why": "Technology services are what application components are drawn as consuming.",
           "element_type": "TechnologyService",
-          "fields": ["name", "description", "status", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
           "add_label": "Add a technology service"
         },
         {
@@ -460,7 +631,11 @@
           "why": "Artifacts are what actually sits on a node, which is the level at which deployment is argued about.",
           "element_type": "Artifact",
           "depends_on": "tech_nodes",
-          "fields": ["name", "description", "status"],
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
           "add_label": "Add an artifact"
         },
         {
@@ -470,7 +645,11 @@
           "hint": "These become Communication Networks. Use one entry per network segment or path.",
           "why": "Networks are what the Technology viewpoint draws between nodes, and where most security questions start.",
           "element_type": "CommunicationNetwork",
-          "fields": ["name", "description", "status"],
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
           "add_label": "Add a network"
         }
       ]
@@ -489,7 +668,12 @@
           "hint": "These become Work Packages: a project, a phase, a workstream.",
           "why": "Work packages carry the Implementation and Migration viewpoint.",
           "element_type": "WorkPackage",
-          "fields": ["name", "description", "owner", "cost_build"],
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "cost_build"
+          ],
           "add_label": "Add a work package",
           "ordered": true
         },
@@ -501,7 +685,11 @@
           "why": "Deliverables are what a steering group signs off, and they connect the work to the plateaus.",
           "element_type": "Deliverable",
           "depends_on": "impl_work_packages",
-          "fields": ["name", "description", "owner"],
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
           "add_label": "Add a deliverable"
         },
         {
@@ -511,8 +699,14 @@
           "hint": "These become Plateaus: for example 'today', 'after phase 1', 'target'.",
           "why": "Two or more plateaus produce the Migration viewpoint, drawn as a left-to-right sequence.",
           "element_type": "Plateau",
-          "fields": ["name", "description", "owner"],
-          "field_labels": {"description": "What is true at this point?"},
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "field_labels": {
+            "description": "What is true at this point?"
+          },
           "add_label": "Add a plateau",
           "ordered": true
         },
@@ -524,7 +718,11 @@
           "why": "Gaps are shown on the migration page as the reason a plateau is needed at all.",
           "element_type": "Gap",
           "depends_on": "impl_plateaus",
-          "fields": ["name", "description", "criticality"],
+          "fields": [
+            "name",
+            "description",
+            "criticality"
+          ],
           "add_label": "Add a gap"
         }
       ]
@@ -534,7 +732,7 @@
       "index": 7,
       "title": "How it connects",
       "layer": null,
-      "blurb": "Now link what you have already named. Each grid only offers connections that are legal in ArchiMate, so you cannot draw something a reviewer will reject.",
+      "blurb": "Pick an element and say what it connects to. Only connections that are legal in ArchiMate are offered, so you cannot draw something a reviewer will reject.",
       "questions": [
         {
           "id": "rel_actor_performs_process",
@@ -542,9 +740,17 @@
           "prompt": "Who carries out which piece of work?",
           "hint": "Drawn as an assignment from an actor or role to a business process.",
           "why": "Without this, a process page shows work happening with nobody doing it.",
-          "source_types": ["BusinessActor", "BusinessRole"],
-          "target_types": ["BusinessProcess", "BusinessFunction", "BusinessService"],
-          "default_relationship": "assignment"
+          "source_types": [
+            "BusinessActor",
+            "BusinessRole"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessService"
+          ],
+          "default_relationship": "assignment",
+          "subject_prompt": "Which work does this carry out?"
         },
         {
           "id": "rel_process_sequence",
@@ -552,9 +758,18 @@
           "prompt": "What triggers what, in order?",
           "hint": "Drawn as a triggering relationship between two pieces of business behaviour.",
           "why": "Turns a list of processes into a sequence, which is what the Business Process Cooperation viewpoint shows.",
-          "source_types": ["BusinessProcess", "BusinessFunction", "BusinessEvent"],
-          "target_types": ["BusinessProcess", "BusinessFunction", "BusinessEvent"],
-          "default_relationship": "triggering"
+          "source_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessEvent"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessEvent"
+          ],
+          "default_relationship": "triggering",
+          "subject_prompt": "What does this trigger next?"
         },
         {
           "id": "rel_service_serves_process",
@@ -562,9 +777,16 @@
           "prompt": "Which business service is used by which process or role?",
           "hint": "Drawn as a serving relationship.",
           "why": "Connects what you offer to the work that consumes it, which the Product viewpoint needs.",
-          "source_types": ["BusinessService"],
-          "target_types": ["BusinessProcess", "BusinessActor", "BusinessRole"],
-          "default_relationship": "serving"
+          "source_types": [
+            "BusinessService"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessActor",
+            "BusinessRole"
+          ],
+          "default_relationship": "serving",
+          "subject_prompt": "Which processes or roles use this service?"
         },
         {
           "id": "rel_product_bundles",
@@ -572,9 +794,16 @@
           "prompt": "Which services and terms make up each product?",
           "hint": "Drawn as an aggregation from the product to the things it bundles.",
           "why": "A product is a bundle. Showing what is inside it is the whole point of the Product viewpoint.",
-          "source_types": ["Product"],
-          "target_types": ["BusinessService", "Contract", "ApplicationService"],
-          "default_relationship": "aggregation"
+          "source_types": [
+            "Product"
+          ],
+          "target_types": [
+            "BusinessService",
+            "Contract",
+            "ApplicationService"
+          ],
+          "default_relationship": "aggregation",
+          "subject_prompt": "Which services and terms does this product bundle?"
         },
         {
           "id": "rel_app_supports_process",
@@ -582,9 +811,17 @@
           "prompt": "Which application supports which piece of business work?",
           "hint": "Drawn as a serving relationship from the application to the process.",
           "why": "This is the whole content of the Application Usage viewpoint.",
-          "source_types": ["ApplicationComponent", "ApplicationService"],
-          "target_types": ["BusinessProcess", "BusinessFunction", "BusinessService"],
-          "default_relationship": "serving"
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessService"
+          ],
+          "default_relationship": "serving",
+          "subject_prompt": "Which business work does this support?"
         },
         {
           "id": "rel_app_to_app",
@@ -592,9 +829,16 @@
           "prompt": "Which application depends on which other application?",
           "hint": "Drawn as a serving relationship between two applications.",
           "why": "Two applications plus one link between them produce the Application Cooperation viewpoint.",
-          "source_types": ["ApplicationComponent", "ApplicationService", "ApplicationInterface"],
-          "target_types": ["ApplicationComponent"],
-          "default_relationship": "serving"
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "ApplicationInterface"
+          ],
+          "target_types": [
+            "ApplicationComponent"
+          ],
+          "default_relationship": "serving",
+          "subject_prompt": "Which other applications does this serve?"
         },
         {
           "id": "rel_app_accesses_data",
@@ -602,10 +846,20 @@
           "prompt": "Which application reads or writes which data?",
           "hint": "Drawn as an access relationship. Say whether it reads, writes or both.",
           "why": "Access relationships are what a data protection reviewer looks for first.",
-          "source_types": ["ApplicationComponent", "ApplicationService", "ApplicationFunction", "ApplicationProcess", "BusinessProcess"],
-          "target_types": ["DataObject", "BusinessObject"],
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "ApplicationFunction",
+            "ApplicationProcess",
+            "BusinessProcess"
+          ],
+          "target_types": [
+            "DataObject",
+            "BusinessObject"
+          ],
           "default_relationship": "access",
-          "access_modes": true
+          "access_modes": true,
+          "subject_prompt": "Which data does this read or write?"
         },
         {
           "id": "rel_node_hosts_app",
@@ -613,9 +867,16 @@
           "prompt": "Which platform runs which application?",
           "hint": "Drawn as an assignment from the node to the application component or the artifact deployed on it.",
           "why": "A node plus an application plus this link produce the Deployment viewpoint.",
-          "source_types": ["Node", "Device"],
-          "target_types": ["ApplicationComponent", "Artifact"],
-          "default_relationship": "assignment"
+          "source_types": [
+            "Node",
+            "Device"
+          ],
+          "target_types": [
+            "ApplicationComponent",
+            "Artifact"
+          ],
+          "default_relationship": "assignment",
+          "subject_prompt": "What runs on this?"
         },
         {
           "id": "rel_node_contains",
@@ -623,9 +884,16 @@
           "prompt": "Which platform is built out of which hardware or system software?",
           "hint": "Drawn as a composition. In ArchiMate 3.2 a device is no longer a kind of node, so this link has to be stated.",
           "why": "Makes the Technology viewpoint show what a platform actually consists of.",
-          "source_types": ["Node"],
-          "target_types": ["Device", "SystemSoftware", "Node"],
-          "default_relationship": "composition"
+          "source_types": [
+            "Node"
+          ],
+          "target_types": [
+            "Device",
+            "SystemSoftware",
+            "Node"
+          ],
+          "default_relationship": "composition",
+          "subject_prompt": "What is this platform built out of?"
         },
         {
           "id": "rel_tech_serves_app",
@@ -633,9 +901,17 @@
           "prompt": "Which platform service is used by which application?",
           "hint": "Drawn as a serving relationship from technology up to application.",
           "why": "Shows the dependency that breaks an application when a platform service is withdrawn.",
-          "source_types": ["TechnologyService", "CommunicationNetwork"],
-          "target_types": ["ApplicationComponent", "ApplicationService", "Node"],
-          "default_relationship": "serving"
+          "source_types": [
+            "TechnologyService",
+            "CommunicationNetwork"
+          ],
+          "target_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "Node"
+          ],
+          "default_relationship": "serving",
+          "subject_prompt": "Which applications or platforms use this?"
         },
         {
           "id": "rel_capability_realized",
@@ -643,9 +919,18 @@
           "prompt": "What makes each capability possible?",
           "hint": "Drawn as a realization from the concrete thing up to the capability.",
           "why": "Connects the Capability Map to the systems and processes underneath it.",
-          "source_types": ["ApplicationComponent", "BusinessProcess", "BusinessService", "Resource"],
-          "target_types": ["Capability", "ValueStream"],
-          "default_relationship": "realization"
+          "source_types": [
+            "ApplicationComponent",
+            "BusinessProcess",
+            "BusinessService",
+            "Resource"
+          ],
+          "target_types": [
+            "Capability",
+            "ValueStream"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "Which capability does this make possible?"
         },
         {
           "id": "rel_value_stream_sequence",
@@ -653,9 +938,14 @@
           "prompt": "Which value stream stage leads to which next stage?",
           "hint": "Drawn as a triggering relationship.",
           "why": "Puts the value stream stages in order on the page.",
-          "source_types": ["ValueStream"],
-          "target_types": ["ValueStream"],
-          "default_relationship": "triggering"
+          "source_types": [
+            "ValueStream"
+          ],
+          "target_types": [
+            "ValueStream"
+          ],
+          "default_relationship": "triggering",
+          "subject_prompt": "Which stage comes next?"
         },
         {
           "id": "rel_requirement_realizes",
@@ -663,9 +953,20 @@
           "prompt": "Which requirement serves which principle or goal?",
           "hint": "Drawn as a realization inside the motivation layer.",
           "why": "This is the chain the Goal Realization viewpoint draws. A requirement that points at nothing is usually a requirement nobody asked for.",
-          "source_types": ["Requirement", "Constraint", "Outcome", "Principle"],
-          "target_types": ["Goal", "Principle", "Outcome", "Driver"],
-          "default_relationship": "realization"
+          "source_types": [
+            "Requirement",
+            "Constraint",
+            "Outcome",
+            "Principle"
+          ],
+          "target_types": [
+            "Goal",
+            "Principle",
+            "Outcome",
+            "Driver"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "Which principle or goal does this serve?"
         },
         {
           "id": "rel_driver_from_stakeholder",
@@ -673,9 +974,17 @@
           "prompt": "Which stakeholder cares about which pressure or goal?",
           "hint": "Drawn as an association or an influence inside the motivation layer.",
           "why": "This is the whole content of the Stakeholder viewpoint.",
-          "source_types": ["Stakeholder"],
-          "target_types": ["Driver", "Goal", "Outcome", "Assessment"],
-          "default_relationship": "association"
+          "source_types": [
+            "Stakeholder"
+          ],
+          "target_types": [
+            "Driver",
+            "Goal",
+            "Outcome",
+            "Assessment"
+          ],
+          "default_relationship": "association",
+          "subject_prompt": "Which pressures or goals does this stakeholder care about?"
         },
         {
           "id": "rel_assessment_influences",
@@ -683,9 +992,16 @@
           "prompt": "Which finding affects which pressure or goal?",
           "hint": "Drawn as an influence relationship.",
           "why": "Shows the reasoning from evidence to intention rather than asserting it.",
-          "source_types": ["Assessment"],
-          "target_types": ["Driver", "Goal", "Requirement"],
-          "default_relationship": "influence"
+          "source_types": [
+            "Assessment"
+          ],
+          "target_types": [
+            "Driver",
+            "Goal",
+            "Requirement"
+          ],
+          "default_relationship": "influence",
+          "subject_prompt": "What does this finding affect?"
         },
         {
           "id": "rel_realizes_goal",
@@ -693,9 +1009,21 @@
           "prompt": "Which system, process or platform satisfies which requirement or goal?",
           "hint": "Drawn as a realization from the core architecture up to the motivation layer.",
           "why": "This is the Requirements Realization viewpoint, and it is how you find requirements nothing satisfies.",
-          "source_layers": ["strategy", "business", "application", "technology"],
-          "target_types": ["Requirement", "Constraint", "Goal", "Outcome", "Principle"],
-          "default_relationship": "realization"
+          "source_layers": [
+            "strategy",
+            "business",
+            "application",
+            "technology"
+          ],
+          "target_types": [
+            "Requirement",
+            "Constraint",
+            "Goal",
+            "Outcome",
+            "Principle"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "Which requirement or goal does this satisfy?"
         },
         {
           "id": "rel_workpackage_delivers",
@@ -703,9 +1031,14 @@
           "prompt": "Which piece of work produces which deliverable?",
           "hint": "Drawn as a realization.",
           "why": "Needed for the Implementation and Migration viewpoint.",
-          "source_types": ["WorkPackage"],
-          "target_types": ["Deliverable"],
-          "default_relationship": "realization"
+          "source_types": [
+            "WorkPackage"
+          ],
+          "target_types": [
+            "Deliverable"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "What does this work package produce?"
         },
         {
           "id": "rel_deliverable_reaches_plateau",
@@ -713,9 +1046,14 @@
           "prompt": "Which deliverable gets you to which stable state?",
           "hint": "Drawn as a realization from a deliverable to a plateau.",
           "why": "Connects the work to the states in the migration plan.",
-          "source_types": ["Deliverable"],
-          "target_types": ["Plateau"],
-          "default_relationship": "realization"
+          "source_types": [
+            "Deliverable"
+          ],
+          "target_types": [
+            "Plateau"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "Which stable state does this deliverable reach?"
         },
         {
           "id": "rel_plateau_sequence",
@@ -723,9 +1061,15 @@
           "prompt": "Which stable state leads to which next one?",
           "hint": "Drawn as a triggering relationship between plateaus.",
           "why": "Two plateaus in sequence produce the Migration viewpoint.",
-          "source_types": ["Plateau"],
-          "target_types": ["Plateau", "Gap"],
-          "default_relationship": "triggering"
+          "source_types": [
+            "Plateau"
+          ],
+          "target_types": [
+            "Plateau",
+            "Gap"
+          ],
+          "default_relationship": "triggering",
+          "subject_prompt": "Which state comes next?"
         },
         {
           "id": "rel_object_structure",
@@ -733,9 +1077,21 @@
           "prompt": "Which piece of information is part of, or a version of, which other?",
           "hint": "Drawn as a composition, aggregation or realization between objects.",
           "why": "Turns a flat list of objects into the Information Structure viewpoint.",
-          "source_types": ["BusinessObject", "DataObject", "Product", "Contract", "Artifact"],
-          "target_types": ["BusinessObject", "DataObject", "Product", "Contract"],
-          "default_relationship": "realization"
+          "source_types": [
+            "BusinessObject",
+            "DataObject",
+            "Product",
+            "Contract",
+            "Artifact"
+          ],
+          "target_types": [
+            "BusinessObject",
+            "DataObject",
+            "Product",
+            "Contract"
+          ],
+          "default_relationship": "realization",
+          "subject_prompt": "Which other information is this part of?"
         }
       ]
     },

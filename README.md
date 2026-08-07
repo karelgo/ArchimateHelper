@@ -133,6 +133,16 @@ Adding one means adding a record to `app/viewpoints/registry.py` and nothing
 else. A viewpoint holding more than 25 elements is split into a summary page
 plus detail pages grouped by its dominant relationship, and the page says so.
 
+## Accessibility
+
+Built to WCAG 2.2 AA: focus indicators at 9.7:1 with a light inner ring, form
+borders at 4.1:1, reflow down to 320px with no horizontal scrolling, focus moved
+and announced on every screen change, a skip link, errors tied to the field that
+failed, and status messages that do not chatter while you type. The relationship
+step is one element at a time rather than a matrix — 38 tab stops on the busiest
+screen instead of 705. `docs/decisions.md` records what was measured before and
+after.
+
 ## Relationships are never invented
 
 `app/model/relationships.py` holds a legality table keyed by
