@@ -14,6 +14,7 @@ from .export import drawio, summaries
 from .export.validator import ValidationError
 from .interview import engine
 from .interview.questionnaire import QuestionnaireError
+from .llm.base import LlmUnavailable
 from .model import element_types as et
 from .model import relationships as rel
 from .model import validation
@@ -256,6 +257,8 @@ def questionnaire_route():
             "statuses": list(et.STATUSES),
             "criticalities": list(et.CRITICALITIES),
             "relationship_labels": rel.RELATIONSHIP_LABELS,
+            "confidences": list(et.CONFIDENCES),
+            "llm_assist": services().llm_assist.describe(),
             "viewpoints": [
                 {
                     "id": viewpoint["id"],
@@ -384,6 +387,54 @@ def import_model(session_id):
         raise ApiError("That does not look like a session document: %s" % exc)
     _save(model)
     return jsonify({"ok": True, "state": _state(model)})
+
+
+@api.route("/api/session/<session_id>/suggest", methods=["POST"])
+def suggest(session_id):
+    """Propose candidate items for one item_list question.
+
+    Read-only by design. Nothing here writes to the session: the suggestions go
+    back to the browser, the user ticks the ones that are right, and those enter
+    the model through the ordinary /answer route marked as suggested. That is
+    what keeps the exported files a deterministic function of the answers.
+    """
+    bundle = services()
+    body = _json_body()
+    question_id = body.get("question_id")
+    if not question_id:
+        raise ApiError("A suggestion request needs a question_id.")
+    model = _load(session_id)
+    try:
+        question = bundle.questionnaire.question(question_id)
+    except QuestionnaireError as exc:
+        raise ApiError(str(exc), status=404)
+    if question.type != "item_list" or not question.element_type:
+        raise ApiError(
+            "Suggestions are only offered for questions that collect ArchiMate "
+            "elements; %r does not." % question_id,
+            status=422,
+        )
+    try:
+        suggestions = bundle.llm_assist.suggest_element_names(
+            question, body.get("brief"), model
+        )
+    except LlmUnavailable as exc:
+        # Not an error in the interview's terms: the user carries on by typing.
+        raise ApiError(str(exc), status=503)
+    return jsonify(
+        {
+            "ok": True,
+            "question_id": question_id,
+            "element_type": question.element_type,
+            "element_type_label": et.get(question.element_type).label,
+            "suggestions": suggestions,
+            "note": (
+                "These were proposed by a model from the brief you pasted. "
+                "Nothing has been added. Tick the ones that are right; they are "
+                "recorded as suggested until you confirm them."
+            ),
+        }
+    )
 
 
 @api.route("/api/session/<session_id>/generate", methods=["POST"])

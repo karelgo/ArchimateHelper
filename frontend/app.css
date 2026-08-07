@@ -294,6 +294,30 @@
 }
 #am-app .am-item-number { font-size: 12px; color: var(--am-ink-soft); }
 
+/* Anything a model proposed is visibly different from what a person typed. */
+#am-app .am-item-suggested {
+  border-left: 3px solid #e0c58a;
+  background: #fdf8ee;
+}
+
+#am-app .am-suggest {
+  border: 1px dashed var(--am-line);
+  border-radius: var(--am-radius);
+  padding: 10px 14px;
+  margin-top: 6px;
+  background: var(--am-bg-soft);
+}
+#am-app .am-suggest summary {
+  cursor: pointer;
+  color: var(--am-accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+#am-app .am-suggest summary:hover { text-decoration: underline; }
+#am-app .am-suggest textarea { min-height: 96px; background: var(--am-bg); }
+#am-app .am-suggestion label { font-weight: 400; }
+#am-app .am-suggestion strong { display: block; }
+
 #am-app .am-empty {
   border: 1px dashed var(--am-line);
   border-radius: var(--am-radius);

@@ -180,6 +180,46 @@ so.
 - **All CSS is scoped under `#am-app`,** since the Dataiku CSS tab is injected
   into the surrounding DSS page.
 
+### Optional model assist (Azure AI Foundry)
+
+Added after the initial build, on request. The scope was chosen deliberately:
+the model proposes candidate items for one `item_list` question from a project
+brief, and does nothing else.
+
+- **It cannot write to a session.** `/api/session/<id>/suggest` is read-only and
+  a test asserts the session is byte-identical after two suggestion calls.
+  Accepted items enter through the ordinary `/answer` route. This is what keeps
+  the exported files a deterministic function of the answers, and the golden
+  `.drawio` unchanged by the whole feature.
+- **It never touches relationships, viewpoint selection, layout or the summary
+  prose.** Relationships are the one place a wrong answer is expensive and the
+  legality table already constrains them properly; viewpoint selection already
+  explains itself better than a model would.
+- **`confidence` gained a third value, `"suggested"`,** rather than a new field.
+  Adding an enum value keeps old sessions loadable — an older build reports an
+  unknown confidence as a warning, not an error, so no schema bump was needed.
+  The summary lists suggested elements in their own section and the footer says
+  how many there were: a reviewer of a UWV artefact has to be able to tell which
+  names came from a model.
+- **The API key is not a config field.** `resolve_llm_api_key()` looks it up per
+  call from `ARCHIMATE_LLM_API_KEY` or a DSS user secret, so it cannot be logged
+  with the settings or serialised into `/api/health`. Tests assert it appears in
+  neither.
+- **`urllib` is imported only when the assist is on.** `build_assist()` imports
+  `app/llm/foundry.py` lazily, so with the default configuration nothing in the
+  process can open a socket. Two tests enforce this: one greps the tree, one
+  runs a subprocess and asserts `urllib.request` is absent from `sys.modules`.
+- **Every failure degrades to 503 with a readable message,** never a stack
+  trace and never a broken interview. Missing key, timeout, HTTP error, refusal,
+  non-JSON reply and wrong-shaped JSON all have tests.
+- **Foundry's OpenAI-compatible `/responses` surface is the default,** with
+  `Authorization: Bearer` and strict `json_schema` structured output. The exact
+  request and response shapes were probed against a live endpoint rather than
+  guessed. `llm_api_style=chat_completions` covers instances that only publish
+  the classic Azure OpenAI surface.
+- **The brief is capped at 6000 characters** before it leaves, so a stray paste
+  of an entire intranet cannot be shipped to a third party by accident.
+
 ### Repository layout
 
 Built at the repository root rather than inside a nested `archimate-interviewer/`

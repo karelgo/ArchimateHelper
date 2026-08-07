@@ -141,16 +141,21 @@ def test_dataiku_backend_snippet_never_creates_an_app_or_runs_one():
     assert "app.run(" not in code
 
 
-def test_llm_assist_is_a_no_op_and_stays_off(config):
-    from app.llm.base import NoOpLlmAssist, build_assist
+def test_llm_assist_is_off_by_default(config):
+    from app.llm.base import LlmUnavailable, NoOpLlmAssist, build_assist
 
     assist = build_assist(config)
     assert isinstance(assist, NoOpLlmAssist)
     assert assist.available() is False
-    assert assist.suggest_element_names(None, "", None) == []
+    assert assist.describe()["enabled"] is False
+    with pytest.raises(LlmUnavailable):
+        assist.suggest_element_names(None, "", None)
 
-    with pytest.raises(NotImplementedError):
-        build_assist(LocalConfig(storage_root=config.storage_root, llm_assist_enabled=True))
+
+def test_turning_the_assist_on_without_an_endpoint_fails_fast(config):
+    with pytest.raises(ConfigError) as excinfo:
+        LocalConfig(storage_root=config.storage_root, llm_assist_enabled=True)
+    assert "ARCHIMATE_LLM_ENDPOINT" in str(excinfo.value)
 
 
 # --- the API ---------------------------------------------------------------

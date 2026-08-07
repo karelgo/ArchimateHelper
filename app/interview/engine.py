@@ -268,9 +268,8 @@ def _coerce(question, value, config):
                 if field_name == "name" or field_name not in question.fields:
                     continue
                 item[field_name] = _clean_field(field_name, raw.get(field_name), config)
-            item["confidence"] = (
-                "assumed" if raw.get("confidence") == "assumed" else "stated"
-            )
+            confidence = raw.get("confidence")
+            item["confidence"] = confidence if confidence in et.CONFIDENCES else "stated"
             out.append(item)
         return out
 

@@ -72,6 +72,13 @@ class AppConfig(object):
         max_label_chars=None,
         max_request_bytes=None,
         llm_assist_enabled=None,
+        llm_endpoint=None,
+        llm_deployment=None,
+        llm_api_version=None,
+        llm_api_style=None,
+        llm_timeout_seconds=None,
+        llm_max_suggestions=None,
+        llm_secret_name=None,
         clock=None,
     ):
         self.environment = detect_environment()
@@ -98,6 +105,27 @@ class AppConfig(object):
             if llm_assist_enabled is not None
             else _env_bool("LLM_ASSIST_ENABLED", False)
         )
+        # Optional model assist. Off unless llm_assist_enabled is turned on, and
+        # even then it only ever proposes text for a person to accept. The API
+        # key is deliberately NOT stored here: it is resolved per call by
+        # resolve_llm_api_key() so it cannot be logged with the config.
+        self.llm_endpoint = llm_endpoint or _env("LLM_ENDPOINT", "")
+        self.llm_deployment = llm_deployment or _env("LLM_DEPLOYMENT", "")
+        self.llm_api_version = llm_api_version or _env("LLM_API_VERSION", "")
+        self.llm_api_style = llm_api_style or _env("LLM_API_STYLE", "responses")
+        self.llm_timeout_seconds = (
+            llm_timeout_seconds
+            if llm_timeout_seconds is not None
+            else _env_int("LLM_TIMEOUT_SECONDS", 30)
+        )
+        self.llm_max_suggestions = (
+            llm_max_suggestions
+            if llm_max_suggestions is not None
+            else _env_int("LLM_MAX_SUGGESTIONS", 12)
+        )
+        self.llm_secret_name = llm_secret_name or _env(
+            "LLM_SECRET_NAME", "archimate_llm_api_key"
+        )
         # Injectable clock. The golden-file tests freeze this; see docs/decisions.md.
         self.clock = clock or utc_now
         self.schema_version = SCHEMA_VERSION
@@ -119,6 +147,24 @@ class AppConfig(object):
             value = getattr(self, field)
             if not isinstance(value, int) or value <= 0:
                 raise ConfigError("%s must be a positive integer, got %r" % (field, value))
+        if self.llm_assist_enabled:
+            if self.llm_api_style not in ("responses", "chat_completions"):
+                raise ConfigError(
+                    "llm_api_style must be 'responses' or 'chat_completions', got %r"
+                    % (self.llm_api_style,)
+                )
+            for field in ("llm_endpoint", "llm_deployment"):
+                if not getattr(self, field):
+                    raise ConfigError(
+                        "llm_assist_enabled is on, so %s%s must be set. Turn the "
+                        "assist off to run fully offline."
+                        % (ENV_PREFIX, field.upper())
+                    )
+            if not self.llm_endpoint.startswith("https://"):
+                raise ConfigError(
+                    "%sLLM_ENDPOINT must be an https:// URL, got %r"
+                    % (ENV_PREFIX, self.llm_endpoint)
+                )
 
     def now_iso(self):
         """Generation timestamp, second precision, always UTC, always suffixed Z."""
@@ -136,6 +182,12 @@ class AppConfig(object):
             "max_label_chars": self.max_label_chars,
             "max_request_bytes": self.max_request_bytes,
             "llm_assist_enabled": self.llm_assist_enabled,
+            # The endpoint is reported so an operator can see what it would talk
+            # to. The API key is never part of this dict, never logged, and never
+            # returned by any route.
+            "llm_endpoint": self.llm_endpoint or None,
+            "llm_deployment": self.llm_deployment or None,
+            "llm_api_style": self.llm_api_style if self.llm_assist_enabled else None,
             "schema_version": self.schema_version,
         }
 
@@ -154,6 +206,35 @@ class DataikuConfig(AppConfig):
     def __init__(self, **kwargs):
         kwargs.setdefault("storage_backend", _env("STORAGE_BACKEND", "dataiku_folder"))
         AppConfig.__init__(self, **kwargs)
+
+
+def resolve_llm_api_key(config):
+    """Find the model API key, or return "" if there isn't one.
+
+    Looked up per call rather than held on the config object, so it cannot be
+    logged alongside the settings or serialised into a health response.
+
+    Order:
+      1. ARCHIMATE_LLM_API_KEY in the environment (local development).
+      2. A DSS user secret named by llm_secret_name (production on Dataiku).
+
+    Nothing falls back to a file on disk or to a value in the repository.
+    """
+    from_env = os.environ.get(ENV_PREFIX + "LLM_API_KEY", "").strip()
+    if from_env:
+        return from_env
+    if detect_environment() != "dataiku":
+        return ""
+    try:
+        import dataiku
+
+        auth_info = dataiku.api_client().get_auth_info(with_secrets=True)
+    except Exception:
+        return ""
+    for secret in (auth_info or {}).get("secrets") or []:
+        if secret.get("key") == config.llm_secret_name:
+            return (secret.get("value") or "").strip()
+    return ""
 
 
 def is_valid_session_id(session_id):

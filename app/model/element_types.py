@@ -53,7 +53,12 @@ KINDS = ("active", "interface", "behaviour", "service", "passive", "motivation",
 
 STATUSES = ("as-is", "to-be", "new", "changed", "removed")
 CRITICALITIES = ("high", "medium", "low", "unknown")
-CONFIDENCES = ("stated", "assumed")
+# "suggested" means a model proposed it and a person ticked it, but nobody has
+# checked it yet. Added as an extra enum value rather than a new field so an
+# older build still loads the session: validation reports an unknown confidence
+# as a warning, not an error. The summary lists these separately, because a
+# reviewer needs to know which names came from a model.
+CONFIDENCES = ("stated", "assumed", "suggested")
 
 
 class ElementType(object):
