@@ -78,7 +78,15 @@ def build_store(config):
         from .dataiku_store import DataikuFolderSessionStore
 
         return DataikuFolderSessionStore(config.folder_name)
+    if config.storage_backend == "dataiku_variables":
+        from .dataiku_variables_store import DataikuVariablesSessionStore
+
+        return DataikuVariablesSessionStore(
+            config.variables_key,
+            max_total_bytes=config.max_variables_bytes,
+            folder_name=config.folder_name,
+        )
     raise StorageError(
-        "Unknown storage_backend %r; expected 'local' or 'dataiku_folder'"
-        % (config.storage_backend,)
+        "Unknown storage_backend %r; expected 'local', 'dataiku_folder' or "
+        "'dataiku_variables'" % (config.storage_backend,)
     )

@@ -61,10 +61,30 @@ In the project flow: **+Dataset > Folder**, name it exactly
 `archimate_sessions`, save. This is where session JSON documents live.
 
 If DSS answers *"You may not create a managed folder on connection …"*, your
-profile lacks the connection-level right to create managed folders. Ask an
-instance administrator to grant it, or point the application at a folder that
-already exists by setting the environment variable
-`ARCHIMATE_FOLDER_NAME` for the backend.
+profile lacks the connection-level right to create managed folders. This is a
+connection permission, not a project permission, so being the project owner is
+not enough. Two ways out:
+
+1. **The proper fix.** Ask an instance administrator to grant your profile
+   "write managed folders" on the filesystem connection, or to create the
+   folder for you. Then point at it with `ARCHIMATE_FOLDER_NAME` if it has a
+   different name.
+2. **The workaround**, if you need to get moving now. Uncomment the two lines
+   in the Python tab that set `ARCHIMATE_STORAGE_BACKEND=dataiku_variables`.
+   Sessions are then kept in the project's *local variables*, which only needs
+   "write project content" — a right any project owner has.
+
+   This was verified end to end on a trial instance: a full 62-element
+   interview, 20 generated pages and a 403 KB `.drawio`, with sessions
+   surviving a backend restart. The instance accepted a 1 MB variables payload;
+   the store caps itself at 2 MB and fails with a readable message rather than
+   truncating.
+
+   It is a workaround, not the good option. Project variables are configuration
+   rather than data: every save rewrites the whole blob, the sessions are
+   readable by anyone who can read the project's variables, and it will not
+   scale to many large sessions. Switch back to `dataiku_folder` once the
+   folder exists — nothing else changes, the session documents are identical.
 
 The application only calls `upload_stream`, `get_download_stream`,
 `list_paths_in_partition` and `delete_path` on the folder. Reference:
@@ -151,6 +171,8 @@ confirms `DataikuConfig` was applied.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `ModuleNotFoundError: No module named 'app'` in the backend log | The package is not in the project library | Redo step 1, check the tree under `lib/python/app/` |
+| `Managed folder name not found: archimate_sessions` | The folder does not exist | Step 2 — create it, or switch to the `dataiku_variables` workaround |
+| `You may not create a managed folder on connection …` | Connection-level permission, not a project one | Step 2, option 1 or 2 |
 | `Could not use the managed folder 'archimate_sessions'` on the first save | The folder does not exist, or the backend cannot write to it | Step 2. The error message names the exact fix. |
 | Webapp loads but every request 404s | The Python backend is off | Settings > enable the Python backend, then restart it |
 | `HTTP 401 (Not authenticated)` when calling `/api/…` with `curl` | Backend API access is off by design | Use a logged-in browser, or enable "Allow API access to backend" |

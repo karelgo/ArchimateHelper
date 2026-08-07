@@ -47,7 +47,10 @@ Full procedure, verified against a real instance, in
 [docs/dataiku-install.md](docs/dataiku-install.md). The short version:
 
 1. Upload the `app/` package to the project library under `lib/python/app/`.
-2. Create a managed folder called `archimate_sessions`.
+2. Create a managed folder called `archimate_sessions`. If DSS refuses on
+   connection permissions, set `ARCHIMATE_STORAGE_BACKEND=dataiku_variables`
+   to keep sessions in project variables instead — see
+   [docs/dataiku-install.md](docs/dataiku-install.md).
 3. Create a **Code web app > Standard**, enable the Python backend, and paste:
 
    | Tab | File |
@@ -131,7 +134,8 @@ app/
   registration.py           register(app, config) - the only integration point
   routes.py                 one Flask Blueprint, every route under /api/
   config.py                 AppConfig, environment detection, session-id rules
-  storage/                  SessionStore interface, filesystem and managed-folder
+  storage/                  SessionStore interface; filesystem, managed-folder
+                            and project-variables adapters
   model/                    dataclasses, element catalogue, legality, validation
   interview/                questions.json, its validator, and the engine
   viewpoints/               registry, selector, the two layout algorithms
@@ -166,6 +170,8 @@ Every field is overridable by an environment variable prefixed `ARCHIMATE_`.
 | Field | Env var | Local default | Dataiku default |
 |---|---|---|---|
 | `storage_backend` | `ARCHIMATE_STORAGE_BACKEND` | `local` | `dataiku_folder` |
+| `variables_key` | `ARCHIMATE_VARIABLES_KEY` | n/a | `archimate_sessions` |
+| `max_variables_bytes` | `ARCHIMATE_MAX_VARIABLES_BYTES` | n/a | 2097152 |
 | `storage_root` | `ARCHIMATE_STORAGE_ROOT` | `./data/sessions` | n/a |
 | `folder_name` | `ARCHIMATE_FOLDER_NAME` | n/a | `archimate_sessions` |
 | `max_elements_per_layer` | `ARCHIMATE_MAX_ELEMENTS_PER_LAYER` | 40 | 40 |
@@ -221,7 +227,7 @@ are a fallback for local use and scripting.
 .venv/bin/python -m pytest
 ```
 
-224 tests covering: questionnaire integrity, the legality table against every
+232 tests covering: questionnaire integrity, the legality table against every
 pair the questionnaire can produce, model round trip, all seven export checks
 each with a fixture that proves the check fires, golden-file byte stability,
 empty and sparse inputs, dual-mode registration without `dataiku` present,

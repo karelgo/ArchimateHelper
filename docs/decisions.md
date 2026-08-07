@@ -180,6 +180,32 @@ so.
 - **All CSS is scoped under `#am-app`,** since the Dataiku CSS tab is injected
   into the surrounding DSS page.
 
+### A third storage backend for locked-down DSS instances
+
+`dataiku_variables` keeps sessions in the project's *local variables* instead of
+a managed folder. It exists because creating a managed folder needs a
+connection-level permission that a trial or a locked-down instance may withhold
+— and without it the folder store cannot start at all, which makes the whole
+webapp unusable for a reason that has nothing to do with this application.
+
+- `SPEC.md` section 5 says only `app/storage/dataiku_store.py` may import
+  `dataiku`. This adds a second adapter that does, under the same rule: the
+  import is lazy, inside the functions, so the module is importable and
+  testable without DSS. The test that enforces the rule now lists both files
+  explicitly rather than widening to a wildcard.
+- **It locks across all sessions, not one.** Unlike the folder store, every save
+  is a read-modify-write of one shared blob, so the store holds its own lock in
+  addition to the per-session lock in `Services`.
+- **It caps itself** at 2 MB and raises a message naming the managed folder as
+  the fix, rather than letting a write silently vanish. A test asserts nothing
+  is half-written when the cap is hit.
+- **It preserves variables it did not write**, so it cannot clobber a project's
+  own configuration.
+- It is documented as a workaround in three places (the Python tab, the README
+  and the install guide), each saying to switch back to `dataiku_folder` once
+  the folder exists. The session documents are identical either way, so
+  switching is a config change and nothing else.
+
 ### Optional model assist (Azure AI Foundry)
 
 Added after the initial build, on request. The scope was chosen deliberately:

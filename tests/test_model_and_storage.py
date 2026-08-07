@@ -236,3 +236,130 @@ def test_catalogue_layers_and_colours_are_complete():
         assert element_type.stroke.startswith("#")
         assert element_type.app_type
         assert element_type.archi_type in (None, "square", "rounded", "oct"), type_key
+
+
+# --- dataiku project-variables store (the managed-folder workaround) -------
+
+
+class FakeProject(object):
+    """Stands in for a DSS project object. No DSS required."""
+
+    def __init__(self):
+        self.variables = {"standard": {}, "local": {}}
+        self.writes = 0
+
+    def get_variables(self):
+        import copy
+
+        return copy.deepcopy(self.variables)
+
+    def set_variables(self, variables):
+        self.writes += 1
+        self.variables = variables
+
+
+def _variables_store(monkeypatch, project, **kwargs):
+    from app.storage import dataiku_variables_store as module
+
+    monkeypatch.setattr(module, "_project", lambda: project)
+    return module.DataikuVariablesSessionStore("archimate_sessions", **kwargs)
+
+
+def test_variables_store_imports_without_dataiku():
+    from app.storage import dataiku_variables_store
+
+    store = dataiku_variables_store.DataikuVariablesSessionStore("archimate_sessions")
+    assert store.variables_key == "archimate_sessions"
+    with pytest.raises(StorageError) as excinfo:
+        store.load("0123456789abcdef0123456789abcdef")
+    assert "dataiku package is not importable" in str(excinfo.value)
+
+
+def test_variables_store_still_checks_ids_first():
+    from app.storage import dataiku_variables_store
+
+    store = dataiku_variables_store.DataikuVariablesSessionStore("archimate_sessions")
+    with pytest.raises(UnsafeSessionId):
+        store.load("../secrets")
+    with pytest.raises(UnsafeSessionId):
+        store.save("../secrets", {})
+
+
+def test_variables_store_round_trips(monkeypatch, empty_model):
+    project = FakeProject()
+    store = _variables_store(monkeypatch, project)
+    session_id = empty_model.session_id
+
+    store.create(session_id, empty_model.as_dict())
+    assert store.exists(session_id)
+    assert store.load(session_id)["session_id"] == session_id
+
+    with pytest.raises(StorageError):
+        store.create(session_id, empty_model.as_dict())
+
+    empty_model.project.name = "Renamed"
+    store.save(session_id, empty_model.as_dict())
+    assert store.load(session_id)["project"]["name"] == "Renamed"
+
+    rows = store.list_sessions()
+    assert len(rows) == 1 and rows[0]["name"] == "Renamed"
+
+    store.delete(session_id)
+    assert not store.exists(session_id)
+    with pytest.raises(SessionNotFound):
+        store.load(session_id)
+
+
+def test_variables_store_keeps_other_variables_intact(monkeypatch, empty_model):
+    project = FakeProject()
+    project.variables["local"]["something_else"] = "keep me"
+    project.variables["standard"]["also"] = "keep me too"
+    store = _variables_store(monkeypatch, project)
+
+    store.create(empty_model.session_id, empty_model.as_dict())
+    assert project.variables["local"]["something_else"] == "keep me"
+    assert project.variables["standard"]["also"] == "keep me too"
+
+
+def test_variables_store_refuses_to_exceed_its_cap(monkeypatch, sample_model):
+    project = FakeProject()
+    store = _variables_store(monkeypatch, project, max_total_bytes=2000)
+    with pytest.raises(StorageError) as excinfo:
+        store.save(sample_model.session_id, sample_model.as_dict())
+    message = str(excinfo.value)
+    assert "over the 2000 byte cap" in message
+    assert "archimate_sessions" in message  # names the fix
+    assert project.writes == 0  # nothing was half-written
+
+
+def test_variables_store_reports_corrupt_json(monkeypatch, empty_model):
+    project = FakeProject()
+    project.variables["local"]["archimate_sessions"] = "{not json"
+    store = _variables_store(monkeypatch, project)
+    with pytest.raises(StorageError) as excinfo:
+        store.load(empty_model.session_id)
+    assert "does not hold valid JSON" in str(excinfo.value)
+
+
+def test_variables_store_holds_several_sessions(monkeypatch, empty_model):
+    from app.model.schema import ProjectModel, new_session_id
+
+    project = FakeProject()
+    store = _variables_store(monkeypatch, project)
+    ids = []
+    for index in range(3):
+        session_id = new_session_id()
+        model = ProjectModel.create(session_id, "2026-03-14T09:30:00Z")
+        model.project.name = "Project %d" % index
+        store.create(session_id, model.as_dict())
+        ids.append(session_id)
+    assert len(store.list_sessions()) == 3
+    for session_id in ids:
+        assert store.load(session_id)["session_id"] == session_id
+
+
+def test_build_store_picks_the_variables_backend():
+    from app.storage.dataiku_variables_store import DataikuVariablesSessionStore
+
+    store = build_store(LocalConfig(storage_backend="dataiku_variables"))
+    assert isinstance(store, DataikuVariablesSessionStore)

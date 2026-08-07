@@ -68,6 +68,8 @@ class AppConfig(object):
         storage_backend=None,
         storage_root=None,
         folder_name=None,
+        variables_key=None,
+        max_variables_bytes=None,
         max_elements_per_layer=None,
         max_label_chars=None,
         max_request_bytes=None,
@@ -85,6 +87,13 @@ class AppConfig(object):
         self.storage_backend = storage_backend or _env("STORAGE_BACKEND", "local")
         self.storage_root = storage_root or _env("STORAGE_ROOT", "./data/sessions")
         self.folder_name = folder_name or _env("FOLDER_NAME", "archimate_sessions")
+        # Only used by the 'dataiku_variables' workaround backend.
+        self.variables_key = variables_key or _env("VARIABLES_KEY", "archimate_sessions")
+        self.max_variables_bytes = (
+            max_variables_bytes
+            if max_variables_bytes is not None
+            else _env_int("MAX_VARIABLES_BYTES", 2 * 1024 * 1024)
+        )
         self.max_elements_per_layer = (
             max_elements_per_layer
             if max_elements_per_layer is not None
@@ -132,16 +141,20 @@ class AppConfig(object):
         self.validate()
 
     def validate(self):
-        if self.storage_backend not in ("local", "dataiku_folder"):
+        if self.storage_backend not in ("local", "dataiku_folder", "dataiku_variables"):
             raise ConfigError(
-                "storage_backend must be 'local' or 'dataiku_folder', got %r"
-                % (self.storage_backend,)
+                "storage_backend must be 'local', 'dataiku_folder' or "
+                "'dataiku_variables', got %r" % (self.storage_backend,)
             )
         if self.storage_backend == "local" and not self.storage_root:
             raise ConfigError("storage_root is required when storage_backend is 'local'")
         if self.storage_backend == "dataiku_folder" and not self.folder_name:
             raise ConfigError(
                 "folder_name is required when storage_backend is 'dataiku_folder'"
+            )
+        if self.storage_backend == "dataiku_variables" and not self.variables_key:
+            raise ConfigError(
+                "variables_key is required when storage_backend is 'dataiku_variables'"
             )
         for field in ("max_elements_per_layer", "max_label_chars", "max_request_bytes"):
             value = getattr(self, field)
@@ -177,6 +190,9 @@ class AppConfig(object):
             "storage_root": self.storage_root if self.storage_backend == "local" else None,
             "folder_name": self.folder_name
             if self.storage_backend == "dataiku_folder"
+            else None,
+            "variables_key": self.variables_key
+            if self.storage_backend == "dataiku_variables"
             else None,
             "max_elements_per_layer": self.max_elements_per_layer,
             "max_label_chars": self.max_label_chars,

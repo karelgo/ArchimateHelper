@@ -74,7 +74,8 @@ def test_nothing_but_the_dataiku_store_imports_dataiku():
             relative = os.path.relpath(path, REPO_ROOT)
             if relative.replace(os.sep, "/") in (
                 "app/storage/dataiku_store.py",
-                "app/config.py",  # detect_environment, documented in the spec
+                "app/storage/dataiku_variables_store.py",  # the fallback adapter
+                "app/config.py",  # detect_environment + the DSS secret lookup
             ):
                 continue
             offenders.append(relative)
@@ -87,6 +88,7 @@ def test_the_whole_package_imports_without_dataiku_present():
         "import sys, importlib\n"
         "sys.modules['dataiku'] = None\n"
         "import app.registration, app.routes, app.storage.dataiku_store\n"
+        "import app.storage.dataiku_variables_store\n"
         "import app.export.drawio, app.viewpoints.selector\n"
         "print('ok')\n"
     )
