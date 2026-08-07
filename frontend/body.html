@@ -11,27 +11,31 @@
   <header class="am-header">
     <div class="am-brand">
       <!-- ===================================================================
-           UWV LOGO - REPLACE THIS ONE ELEMENT WITH THE OFFICIAL ASSET.
+           UWV logo. This is the official mark, not a redrawing: the four path
+           definitions below are byte-for-byte from UWV's own file
+           (title "uwvLogo2RGB"), retrieved from Wikimedia Commons at
+           https://commons.wikimedia.org/wiki/File:UWV-logo.svg
+           where it is published as public domain, credited to UWV.
 
-           What is below is a reconstruction drawn from a picture of the mark.
-           It is close, not exact, and it is not the trademark. Before this goes
-           to real users, get the official SVG from the UWV huisstijl / brand
-           portal and paste its contents in place of this <svg>, keeping
-           class="am-logo" and the role/aria-label. Nothing else needs to change.
+           Only the packaging was changed. Removed: the XML declaration, a
+           <style> block whose bare ".st0" selector would have leaked into the
+           surrounding Dataiku page, enable-background, xml:space and the inner
+           <title> (replaced by aria-label, which is localisable). The fill is
+           currentColor so one CSS rule decides whether the mark is white on the
+           blue band or blue on white - the file's own colour was #0078D2, the
+           same --color-brand-primary token the rest of the palette uses.
 
-           It has to be inline SVG (or a data: URI) rather than a linked file:
-           SPEC.md section 3 forbids external requests, and in Dataiku the HTML
-           tab cannot reference a bundled image anyway.
+           Inline rather than linked: SPEC.md section 3 forbids external
+           requests, and the Dataiku HTML tab cannot reference a bundled image.
 
-           The blue is #0078d2 - UWV's own --color-brand-primary token, not a
-           colour picked off a screenshot.
+           If UWV's house style moves on, replace the four paths from the brand
+           portal; the Wikimedia copy is convenient, not canonical.
            =================================================================== -->
-      <svg class="am-logo" viewBox="0 0 100 100" role="img" aria-label="UWV" focusable="false">
-        <rect width="100" height="100" fill="#0078d2"/>
-        <path d="M 29.50 88.51 A 41 41 0 1 1 82.31 27.76 L 71.28 36.38 A 27 27 0 1 0 36.50 76.38 Z" fill="#ffffff"/>
-        <path d="M 87.43 23.76 L 64.90 22.44 L 66.15 40.38 Z" fill="#ffffff"/>
-        <text x="56" y="74" fill="#ffffff" font-family="UWVWerkKop, Verdana, sans-serif"
-              font-size="31" font-weight="700" text-anchor="middle">uwv</text>
+      <svg class="am-logo" viewBox="0 0 75 63.3" role="img" aria-label="UWV" focusable="false">
+        <path fill="currentColor" d="m75 16.9c0-3.3-1.1-6.4-2.9-9.1-8-11.5-30-10.1-49.1 3.1s-28 33.2-20 44.7 29.9 10 49-3c0.1-0.1 0-0.2-0.1-0.1-10.6 6.1-19.9 6.1-24 0s0.2-16.4 9.2-22.3c3.1-2.1 6.5-3.6 10.2-4.4l-1.2 6c-0.1 0.2 0 0.5 0.2 0.6s0.5 0.1 0.7 0l18.5-10.1c0.2-0.1 0.4-0.3 0.4-0.6 0.1-0.2 0-0.5-0.2-0.6l-14.5-9.9c-0.2-0.2-0.5-0.2-0.7-0.1s-0.4 0.3-0.4 0.6l-0.9 4.5c-6.3 0.6-12.2 2.8-17.3 6.4-12.4 8.3-17.9 21.7-12.3 30 1.5 2.2 3.7 3.8 6.1 4.8l0.4 0.1v0.1c-4.2-0.6-8-2.8-10.4-6.3-6.9-9.9 0.3-26.8 16-37.6s34-11.6 40.9-1.7c1.1 1.5 1.8 3.1 2.2 4.9v0.1c0 0.1 0.2 0.1 0.2-0.1"/>
+        <path fill="currentColor" d="m40.6 49.4v-1c-0.7 1.2-2 1.9-3.3 1.8-1.4 0-3.1-0.9-3.1-4.2v-6.7l2.3-0.4v7c-0.1 0.7 0.1 1.4 0.6 1.9 0.9 0.8 2.5 0.3 3.5-1.5v-7.1l2.3-0.4v11.2h-1.6c-0.5 0-0.8-0.2-0.7-0.6-0.1 0-0.1 0 0 0"/>
+        <path fill="currentColor" d="M65.6,46.9l2.6-7.9h2.3l-3.9,10.9V50h-1.8c-0.3,0-0.5-0.2-0.6-0.4L60.5,39h2.5L65.6,46.9z"/>
+        <path fill="currentColor" d="M51.9,42l-2.5,8h-1.8c-0.3,0-0.5-0.2-0.6-0.4L44,39h2.5l2,7.6l2.4-7.6h2.2l2.4,7.6l2-7.6h2.3l-3.1,11H55  c-0.2,0-0.5-0.1-0.6-0.3L51.9,42z"/>
       </svg>
       <div>
         <h1 id="am-project-name">ArchiMate Viewpoint Interviewer</h1>

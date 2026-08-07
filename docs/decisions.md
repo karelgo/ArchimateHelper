@@ -381,11 +381,32 @@ the ArchiMate 3.2 standard's, not a brand choice, and a reviewer opening the
 `.drawio` expects the standard colours. Only the application chrome is UWV-styled.
 The golden files being byte-identical after this change is the proof.
 
-**The logo is a reconstruction, not the trademark.** It was drawn from the
-picture supplied, it is close but not exact, and it sits in one clearly marked
-block in `body.html` so the official asset can replace it in a single paste. It
-has to be inline SVG rather than a linked file: no external requests, and in
-Dataiku the HTML tab cannot reference a bundled image anyway.
+**The logo is UWV's own file.** The first pass used a reconstruction drawn from
+a screenshot; that has been replaced with the official mark (title
+"uwvLogo2RGB") from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:UWV-logo.svg),
+where it is published as public domain and credited to UWV. The four path
+definitions are byte-for-byte from that file - the artwork is untouched.
+
+Only the packaging changed, and each change had a reason:
+
+- the `<style>` block was removed. Its selector was a bare `.st0`, which inside
+  a Dataiku webapp would have leaked into the surrounding DSS page and could
+  collide with anything. The fill moved onto the paths.
+- `fill="currentColor"`, so one CSS rule decides whether the mark is white on
+  the blue band or blue on white. The file's own colour was `#0078D2` - the
+  same `--color-brand-primary` token the rest of the palette already used,
+  which is a useful confirmation that the palette was read correctly.
+- `xmlns` was dropped. Inline SVG in HTML needs no namespace declaration, and
+  removing it leaves the tab file with no URL in it at all, which is what the
+  "no external requests" test checks for.
+- the inner `<title>` was replaced by `role="img" aria-label="UWV"`. Two
+  accessible names would compete, and the aria-label can be localised.
+
+Inline rather than linked, because SPEC.md section 3 forbids external requests
+and the Dataiku HTML tab cannot reference a bundled image. **The Wikimedia copy
+is convenient, not canonical** - if the house style moves on, take the paths
+from UWV's own brand portal.
 
 ### Repository layout
 

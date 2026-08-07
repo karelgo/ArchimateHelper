@@ -141,10 +141,10 @@ in `frontend/app.css` names the token it came from. Two UWV tokens are
 deliberately **not** adopted because they fail WCAG AA — their focus colour
 (2.12:1) and their warning colour (3.17:1); see `docs/decisions.md`.
 
-The logo in `frontend/body.html` is a **reconstruction and should be replaced
-with the official asset** — it sits in one marked block and is a single paste to
-swap. It must stay inline SVG: the app makes no external requests, and the
-Dataiku HTML tab cannot reference a bundled image.
+The logo in `frontend/body.html` is UWV's own file (public domain via Wikimedia
+Commons, credited to UWV), with the path data untouched and only the packaging
+adjusted — see `docs/decisions.md`. It stays inline SVG because the app makes no
+external requests and the Dataiku HTML tab cannot reference a bundled image.
 
 The **diagram** colours are not styled — they are the ArchiMate 3.2 standard's
 and stay that way.
