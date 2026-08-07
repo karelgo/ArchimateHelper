@@ -1,0 +1,127 @@
+<!--
+  Dataiku HTML tab content. This is a BODY FRAGMENT, not a document: no <html>,
+  no <head>, no <body>, and no reference to app.css or app.js. DSS loads those
+  from their own tabs; run_local.py wraps this fragment in local_layout.html.
+-->
+<div id="am-app">
+  <header class="am-header">
+    <div>
+      <h1 id="am-project-name">ArchiMate Viewpoint Interviewer</h1>
+      <p id="am-project-purpose" class="am-subtle">
+        An interview that turns what you know about your project into ArchiMate
+        viewpoints and a draw.io file.
+      </p>
+    </div>
+    <div class="am-header-side">
+      <span id="am-save-indicator" class="am-save" role="status" aria-live="polite">Ready</span>
+      <span id="am-session-id" class="am-session"></span>
+    </div>
+  </header>
+
+  <div class="am-layout">
+    <nav class="am-rail" aria-label="Interview steps">
+      <h2 class="am-rail-title">Steps</h2>
+      <ol id="am-rail-list" class="am-rail-list"></ol>
+      <div class="am-rail-foot">
+        <button type="button" id="am-restart" class="am-link-button">
+          Start or resume another session
+        </button>
+      </div>
+    </nav>
+
+    <main class="am-main" id="am-main">
+      <!-- Start / resume ------------------------------------------------- -->
+      <section id="am-screen-start" class="am-screen" aria-labelledby="am-start-title">
+        <h2 id="am-start-title">Start an interview</h2>
+        <p>
+          You will be asked about your project one part of the architecture at a
+          time, in plain language. Nothing is sent anywhere: the answers stay in
+          this application and the diagrams are generated from them directly.
+        </p>
+        <p>
+          Every question can be skipped. Anything you leave out is reported back
+          to you as a viewpoint that could not be generated, with the reason.
+        </p>
+        <div class="am-actions">
+          <button type="button" id="am-new-session" class="am-button am-button-primary">
+            Start a new interview
+          </button>
+        </div>
+
+        <h3>Resume a session</h3>
+        <p class="am-subtle">
+          Sessions are saved as you type and survive a refresh or a restart.
+        </p>
+        <div class="am-field">
+          <label for="am-resume-id">Session id</label>
+          <input type="text" id="am-resume-id" autocomplete="off" spellcheck="false"
+                 placeholder="32 hex characters" />
+          <button type="button" id="am-resume" class="am-button">Resume</button>
+        </div>
+        <div id="am-session-list" class="am-session-list"></div>
+      </section>
+
+      <!-- One interview step --------------------------------------------- -->
+      <section id="am-screen-step" class="am-screen" hidden aria-labelledby="am-step-title">
+        <p class="am-step-counter" id="am-step-counter"></p>
+        <h2 id="am-step-title"></h2>
+        <p class="am-subtle" id="am-step-blurb"></p>
+        <div id="am-questions" class="am-questions"></div>
+        <div class="am-nav">
+          <button type="button" id="am-prev" class="am-button">Previous</button>
+          <button type="button" id="am-next" class="am-button am-button-primary">Next</button>
+        </div>
+      </section>
+
+      <!-- Review ---------------------------------------------------------- -->
+      <section id="am-screen-review" class="am-screen" hidden aria-labelledby="am-review-title">
+        <p class="am-step-counter" id="am-review-counter"></p>
+        <h2 id="am-review-title">Review and generate</h2>
+        <p class="am-subtle">
+          Correct any name, status or owner below, then generate. Types and
+          layers are fixed: changing one would break the connections you already
+          made.
+        </p>
+        <div id="am-review-summary" class="am-overview"></div>
+        <div id="am-review-table" class="am-table-wrap"></div>
+        <div class="am-nav">
+          <button type="button" id="am-review-prev" class="am-button">Previous</button>
+          <button type="button" id="am-generate" class="am-button am-button-primary">
+            Generate diagrams and summary
+          </button>
+        </div>
+      </section>
+
+      <!-- Results --------------------------------------------------------- -->
+      <section id="am-screen-results" class="am-screen" hidden aria-labelledby="am-results-title">
+        <h2 id="am-results-title">Your viewpoints</h2>
+        <div id="am-results-actions" class="am-actions">
+          <button type="button" id="am-download-drawio" class="am-button am-button-primary">
+            Download .drawio
+          </button>
+          <button type="button" id="am-download-md" class="am-button">
+            Download summary .md
+          </button>
+          <button type="button" id="am-download-json" class="am-button">
+            Download model JSON
+          </button>
+          <button type="button" id="am-back-to-review" class="am-button am-button-quiet">
+            Back to review
+          </button>
+        </div>
+        <div id="am-results-body"></div>
+      </section>
+
+      <!-- Errors and empty states ----------------------------------------- -->
+      <div id="am-error" class="am-error" role="alert" hidden></div>
+      <div id="am-busy" class="am-busy" role="status" aria-live="polite" hidden>Working…</div>
+    </main>
+  </div>
+
+  <footer class="am-footer">
+    <p class="am-subtle">
+      Nothing on this page is generated by a language model. Every element,
+      relationship and sentence in the summary comes from an answer you gave.
+    </p>
+  </footer>
+</div>

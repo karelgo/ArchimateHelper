@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  LOCAL ONLY. Dataiku never sees this file: DSS builds the page itself from the
+  HTML, CSS and JS tabs. This wrapper is the single place that knows the three
+  tab files belong together, which is what lets body.html, app.css and app.js
+  stay free of references to each other.
+
+  run_local.py substitutes the placeholder in the body below with the contents
+  of frontend/body.html. The placeholder token is deliberately not written out
+  anywhere else in this file: a second copy would be substituted too.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArchiMate Viewpoint Interviewer</title>
+    <link rel="stylesheet" href="/frontend/app.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #ffffff; }
+    </style>
+  </head>
+  <body>
+    {{BODY}}
+    <script src="/frontend/app.js"></script>
+  </body>
+</html>

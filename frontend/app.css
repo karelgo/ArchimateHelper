@@ -1,0 +1,450 @@
+/*
+  Dataiku CSS tab content. Plain CSS, no framework, no external request.
+  Everything is scoped under #am-app so pasting this into DSS cannot disturb
+  the surrounding page. This file never references body.html or app.js.
+*/
+
+#am-app {
+  --am-accent: #1f5fa9;
+  --am-accent-dark: #16457a;
+  --am-ink: #1c1f23;
+  --am-ink-soft: #5b6470;
+  --am-line: #d9dee5;
+  --am-line-soft: #eceff3;
+  --am-bg: #ffffff;
+  --am-bg-soft: #f6f8fa;
+  --am-ok: #1a7f4b;
+  --am-warn: #a35b00;
+  --am-bad: #b3261e;
+  --am-radius: 6px;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  color: var(--am-ink);
+  background: var(--am-bg);
+  line-height: 1.55;
+  font-size: 15px;
+  box-sizing: border-box;
+  min-width: 1024px;
+}
+
+#am-app *,
+#am-app *::before,
+#am-app *::after {
+  box-sizing: inherit;
+}
+
+#am-app h1 { font-size: 21px; margin: 0 0 2px; font-weight: 600; }
+#am-app h2 { font-size: 19px; margin: 0 0 8px; font-weight: 600; }
+#am-app h3 { font-size: 16px; margin: 28px 0 8px; font-weight: 600; }
+#am-app h4 { font-size: 14px; margin: 20px 0 6px; font-weight: 600; }
+#am-app p { margin: 0 0 12px; }
+
+#am-app .am-subtle { color: var(--am-ink-soft); }
+#am-app .am-mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+/* --- header ------------------------------------------------------------ */
+
+#am-app .am-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--am-line);
+}
+
+#am-app .am-header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+
+#am-app .am-save {
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--am-line);
+  background: var(--am-bg-soft);
+  color: var(--am-ink-soft);
+  white-space: nowrap;
+}
+#am-app .am-save[data-state="saving"] { border-color: #b9d0ea; color: var(--am-accent); }
+#am-app .am-save[data-state="saved"] { border-color: #bfe0cd; color: var(--am-ok); }
+#am-app .am-save[data-state="error"] { border-color: #eec2bf; color: var(--am-bad); }
+
+#am-app .am-session {
+  font-size: 12px;
+  color: var(--am-ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* --- layout ------------------------------------------------------------ */
+
+#am-app .am-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+
+#am-app .am-rail {
+  border-right: 1px solid var(--am-line);
+  padding: 20px 16px 28px 28px;
+  min-height: 60vh;
+}
+
+#am-app .am-rail-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--am-ink-soft);
+  margin: 0 0 10px;
+}
+
+#am-app .am-rail-list { list-style: none; margin: 0; padding: 0; }
+
+#am-app .am-rail-list li { margin-bottom: 2px; }
+
+#am-app .am-rail-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--am-radius);
+  padding: 7px 10px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--am-ink);
+}
+#am-app .am-rail-item:hover { background: var(--am-bg-soft); }
+#am-app .am-rail-item[aria-current="step"] {
+  background: #eaf1fa;
+  border-color: #c3d8f0;
+  font-weight: 600;
+}
+#am-app .am-rail-item[disabled] { color: #9aa3ae; cursor: not-allowed; }
+#am-app .am-rail-item[disabled]:hover { background: none; }
+
+#am-app .am-rail-meta {
+  display: block;
+  font-size: 12px;
+  color: var(--am-ink-soft);
+  font-weight: 400;
+}
+
+#am-app .am-rail-foot { margin-top: 20px; }
+
+#am-app .am-main { padding: 22px 28px 48px; max-width: 1000px; }
+
+/* --- screens ----------------------------------------------------------- */
+
+#am-app .am-screen[hidden] { display: none; }
+
+#am-app .am-step-counter {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--am-ink-soft);
+  margin: 0 0 4px;
+}
+
+#am-app .am-questions { margin-top: 20px; }
+
+#am-app .am-question {
+  border: 1px solid var(--am-line);
+  border-radius: var(--am-radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  background: var(--am-bg);
+}
+
+#am-app .am-question-prompt {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  display: block;
+}
+
+#am-app .am-question-hint { font-size: 13px; color: var(--am-ink-soft); margin: 0 0 10px; }
+
+#am-app .am-why {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+#am-app .am-why summary {
+  cursor: pointer;
+  color: var(--am-accent);
+  display: inline-block;
+}
+#am-app .am-why summary:hover { text-decoration: underline; }
+#am-app .am-why p { margin: 6px 0 0; color: var(--am-ink-soft); }
+
+/* --- form controls ------------------------------------------------------ */
+
+#am-app .am-field { margin-bottom: 12px; }
+#am-app .am-field label { display: block; font-size: 13px; margin-bottom: 4px; font-weight: 500; }
+
+#am-app input[type="text"],
+#am-app textarea,
+#am-app select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--am-line);
+  border-radius: var(--am-radius);
+  background: var(--am-bg);
+}
+#am-app textarea { min-height: 78px; resize: vertical; }
+#am-app select { padding-right: 4px; }
+
+#am-app input[type="text"]:focus,
+#am-app textarea:focus,
+#am-app select:focus,
+#am-app button:focus,
+#am-app input[type="checkbox"]:focus {
+  outline: 3px solid #9cc2ea;
+  outline-offset: 1px;
+}
+
+#am-app .am-options { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+#am-app .am-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 14px;
+  min-width: 200px;
+}
+#am-app .am-option input { margin-top: 4px; flex: none; }
+#am-app .am-option label { font-weight: 400; margin: 0; }
+
+#am-app .am-button {
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: var(--am-radius);
+  border: 1px solid var(--am-line);
+  background: var(--am-bg);
+  color: var(--am-ink);
+  cursor: pointer;
+}
+#am-app .am-button:hover { background: var(--am-bg-soft); }
+#am-app .am-button[disabled] { opacity: 0.55; cursor: not-allowed; }
+#am-app .am-button-primary {
+  background: var(--am-accent);
+  border-color: var(--am-accent);
+  color: #fff;
+  font-weight: 500;
+}
+#am-app .am-button-primary:hover { background: var(--am-accent-dark); }
+#am-app .am-button-quiet { color: var(--am-ink-soft); }
+#am-app .am-button-small { padding: 4px 10px; font-size: 13px; }
+
+#am-app .am-link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--am-accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#am-app .am-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+
+#am-app .am-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--am-line-soft);
+}
+
+/* --- item lists --------------------------------------------------------- */
+
+#am-app .am-items { display: flex; flex-direction: column; gap: 10px; }
+
+#am-app .am-item {
+  border: 1px solid var(--am-line-soft);
+  border-radius: var(--am-radius);
+  padding: 10px 12px;
+  background: var(--am-bg-soft);
+}
+
+#am-app .am-item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 12px;
+}
+
+#am-app .am-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+#am-app .am-item-number { font-size: 12px; color: var(--am-ink-soft); }
+
+#am-app .am-empty {
+  border: 1px dashed var(--am-line);
+  border-radius: var(--am-radius);
+  padding: 14px 16px;
+  color: var(--am-ink-soft);
+  font-size: 14px;
+  background: var(--am-bg-soft);
+}
+
+/* --- relationship grids -------------------------------------------------- */
+
+#am-app .am-grid-wrap { overflow-x: auto; border: 1px solid var(--am-line); border-radius: var(--am-radius); }
+#am-app .am-grid { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+#am-app .am-grid th,
+#am-app .am-grid td {
+  border: 1px solid var(--am-line-soft);
+  padding: 5px 7px;
+  text-align: left;
+  vertical-align: middle;
+}
+#am-app .am-grid thead th {
+  background: var(--am-bg-soft);
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+  max-width: 170px;
+}
+#am-app .am-grid tbody th {
+  background: var(--am-bg-soft);
+  font-weight: 500;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#am-app .am-grid select { font-size: 12px; padding: 3px 4px; min-width: 120px; }
+#am-app .am-grid select[data-set="1"] { border-color: var(--am-accent); font-weight: 600; }
+#am-app .am-grid-type { font-size: 11px; color: var(--am-ink-soft); display: block; font-weight: 400; }
+#am-app .am-grid-filter { display: flex; gap: 12px; margin-bottom: 8px; }
+#am-app .am-grid-filter .am-field { flex: 1; margin-bottom: 0; }
+#am-app .am-grid-note { font-size: 12px; color: var(--am-warn); margin: 6px 0 0; }
+
+/* --- tables -------------------------------------------------------------- */
+
+#am-app .am-table-wrap { overflow-x: auto; }
+#am-app table.am-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+#am-app table.am-table th,
+#am-app table.am-table td {
+  border-bottom: 1px solid var(--am-line-soft);
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+#am-app table.am-table thead th {
+  border-bottom: 2px solid var(--am-line);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--am-ink-soft);
+}
+#am-app table.am-table tbody tr:hover { background: var(--am-bg-soft); }
+#am-app table.am-table input[type="text"],
+#am-app table.am-table select { padding: 4px 6px; font-size: 13px; }
+
+#am-app .am-overview { margin: 16px 0 20px; }
+#am-app .am-overview-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--am-line-soft);
+}
+#am-app .am-overview-layer { width: 210px; font-weight: 500; flex: none; }
+#am-app .am-overview-count { width: 90px; flex: none; color: var(--am-ink-soft); }
+#am-app .am-overview-types { color: var(--am-ink-soft); font-size: 13px; }
+
+/* --- results ------------------------------------------------------------- */
+
+#am-app .am-viewpoint {
+  border: 1px solid var(--am-line);
+  border-radius: var(--am-radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+#am-app .am-viewpoint h3 { margin-top: 0; }
+#am-app .am-viewpoint-meta { font-size: 13px; color: var(--am-ink-soft); margin-bottom: 10px; }
+#am-app .am-viewpoint details { margin-top: 10px; }
+#am-app .am-viewpoint summary { cursor: pointer; color: var(--am-accent); font-size: 14px; }
+
+#am-app .am-skipped { list-style: none; margin: 0; padding: 0; }
+#am-app .am-skipped li {
+  border-left: 3px solid #e0c58a;
+  background: #fdf8ee;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border-radius: 0 var(--am-radius) var(--am-radius) 0;
+  font-size: 14px;
+}
+#am-app .am-skipped strong { display: block; }
+
+#am-app .am-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--am-line);
+  background: var(--am-bg-soft);
+  color: var(--am-ink-soft);
+  margin-left: 6px;
+  vertical-align: middle;
+}
+#am-app .am-badge-warn { border-color: #e0c58a; background: #fdf8ee; color: var(--am-warn); }
+
+/* --- status, errors ------------------------------------------------------ */
+
+#am-app .am-error {
+  border: 1px solid #eec2bf;
+  background: #fdf3f2;
+  color: #7d1a15;
+  border-radius: var(--am-radius);
+  padding: 12px 14px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+#am-app .am-error pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+#am-app .am-busy {
+  border: 1px solid #b9d0ea;
+  background: #f2f7fd;
+  color: var(--am-accent-dark);
+  border-radius: var(--am-radius);
+  padding: 10px 14px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+#am-app .am-session-list { margin-top: 14px; }
+#am-app .am-session-list table { font-size: 13px; }
+
+#am-app .am-footer {
+  border-top: 1px solid var(--am-line);
+  padding: 14px 28px 22px;
+  margin-top: 20px;
+}
+#am-app .am-footer p { margin: 0; font-size: 13px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #am-app .am-button,
+  #am-app .am-rail-item { transition: background-color 120ms ease, border-color 120ms ease; }
+}
