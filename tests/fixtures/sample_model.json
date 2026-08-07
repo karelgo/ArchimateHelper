@@ -1,0 +1,2026 @@
+{
+  "schema_version": "1.0",
+  "session_id": "0123456789abcdef0123456789abcdef",
+  "project": {
+    "name": "Claims platform renewal",
+    "purpose": "Replace the mainframe claims engine with a supported platform before vendor support ends.",
+    "decision": "Whether to buy a claims package or extend the existing case management system.",
+    "audience": [
+      "executive sponsor",
+      "business owner",
+      "solution architect",
+      "security officer"
+    ],
+    "scope_in": "Claims intake, assessment and payment for private lines.",
+    "scope_out": "Commercial lines, fraud investigation tooling, the customer portal.",
+    "horizon": "next (6-18 months)",
+    "created": "2026-03-14T09:30:00Z",
+    "updated": "2026-03-14T09:30:00Z"
+  },
+  "layers_in_scope": [
+    "motivation",
+    "strategy",
+    "business",
+    "application",
+    "technology",
+    "implementation"
+  ],
+  "answers": {
+    "project_name": "Claims platform renewal",
+    "project_purpose": "Replace the mainframe claims engine with a supported platform before vendor support ends.",
+    "project_decision": "Whether to buy a claims package or extend the existing case management system.",
+    "project_audience": [
+      "executive sponsor",
+      "business owner",
+      "solution architect",
+      "security officer"
+    ],
+    "project_scope_in": "Claims intake, assessment and payment for private lines.",
+    "project_scope_out": "Commercial lines, fraud investigation tooling, the customer portal.",
+    "project_horizon": "next (6-18 months)",
+    "layers_in_scope": [
+      "motivation",
+      "strategy",
+      "business",
+      "application",
+      "technology",
+      "implementation"
+    ],
+    "project_assumptions": [
+      {
+        "name": "Mainframe support genuinely ends in December next year",
+        "description": "Confirm in writing at the next quarterly review.",
+        "owner": "Vendor account manager",
+        "confidence": "stated"
+      },
+      {
+        "name": "Claims volume stays within 10 percent of today",
+        "description": "Check against the annual plan before the design is frozen.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      }
+    ],
+    "mot_stakeholders": [
+      {
+        "name": "Head of claims",
+        "description": "Owns the claims operation.",
+        "owner": "M. Vermeer",
+        "confidence": "stated"
+      },
+      {
+        "name": "Chief information officer",
+        "description": "Owns the platform estate.",
+        "owner": "",
+        "confidence": "stated"
+      },
+      {
+        "name": "Data protection officer",
+        "description": "Owns lawful handling of claimant data.",
+        "owner": "",
+        "confidence": "stated"
+      }
+    ],
+    "mot_drivers": [
+      {
+        "name": "Mainframe support ends",
+        "description": "The vendor withdraws support next year.",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Claims handling is too slow",
+        "description": "Average settlement takes eleven days.",
+        "criticality": "medium",
+        "confidence": "stated"
+      }
+    ],
+    "mot_assessments": [
+      {
+        "name": "No in-house mainframe skills remain",
+        "description": "Two of three specialists retire this year.",
+        "confidence": "stated"
+      },
+      {
+        "name": "Manual re-keying causes most delay",
+        "description": "Measured across 400 sampled claims.",
+        "confidence": "stated"
+      }
+    ],
+    "mot_goals": [
+      {
+        "name": "Settle claims within three days",
+        "description": "Median, measured monthly.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      },
+      {
+        "name": "Run on supported technology",
+        "description": "No component past its support date.",
+        "owner": "CIO",
+        "confidence": "stated"
+      }
+    ],
+    "mot_outcomes": [
+      {
+        "name": "Median settlement time of three days",
+        "description": "Reported in the monthly operations pack.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      },
+      {
+        "name": "Zero unsupported components in production",
+        "description": "Checked at each release.",
+        "owner": "CIO",
+        "confidence": "stated"
+      }
+    ],
+    "mot_principles": [
+      {
+        "name": "Buy before build",
+        "description": "Only build what is genuinely specific to us.",
+        "owner": "Architecture board",
+        "confidence": "stated"
+      },
+      {
+        "name": "Claimant data stays inside the EU",
+        "description": "Applies to storage, processing and backups.",
+        "owner": "DPO",
+        "confidence": "stated"
+      }
+    ],
+    "mot_requirements": [
+      {
+        "name": "Automatic intake of digital claim forms",
+        "description": "No re-keying from the portal.",
+        "owner": "Head of claims",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Audit trail for every assessment decision",
+        "description": "Retained for seven years.",
+        "owner": "DPO",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Straight-through processing for simple claims",
+        "description": "Under a defined value threshold.",
+        "owner": "Head of claims",
+        "criticality": "medium",
+        "confidence": "stated"
+      }
+    ],
+    "mot_constraints": [
+      {
+        "name": "Delivery before December next year",
+        "description": "The support end date is fixed.",
+        "owner": "Programme board",
+        "confidence": "stated"
+      },
+      {
+        "name": "No increase in run cost",
+        "description": "The operating budget is flat.",
+        "owner": "CFO",
+        "confidence": "stated"
+      }
+    ],
+    "str_capabilities": [
+      {
+        "name": "Claims assessment",
+        "description": "Deciding what is payable.",
+        "owner": "Head of claims",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Payment execution",
+        "description": "Getting money to the claimant.",
+        "owner": "Finance",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Fraud screening",
+        "description": "Spotting claims that need a closer look.",
+        "owner": "Risk",
+        "criticality": "medium",
+        "confidence": "stated"
+      }
+    ],
+    "str_resources": [
+      {
+        "name": "Claims assessor team",
+        "description": "Twenty-eight assessors across two sites.",
+        "owner": "Head of claims",
+        "cost_build": "n/a",
+        "cost_run": "approx 2.1m per year",
+        "confidence": "stated"
+      }
+    ],
+    "str_value_streams": [
+      {
+        "name": "Report a claim",
+        "description": "Claimant tells us something happened.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      },
+      {
+        "name": "Assess the claim",
+        "description": "We decide what is payable.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      },
+      {
+        "name": "Settle the claim",
+        "description": "We pay and close.",
+        "owner": "Finance",
+        "confidence": "stated"
+      }
+    ],
+    "str_courses": [
+      {
+        "name": "Buy a claims package",
+        "description": "Configure a market product.",
+        "confidence": "stated"
+      },
+      {
+        "name": "Extend case management",
+        "description": "Build claims handling onto what we already run.",
+        "confidence": "stated"
+      }
+    ],
+    "bus_actors": [
+      {
+        "name": "Claims department",
+        "description": "Handles all private lines claims.",
+        "owner": "Head of claims",
+        "confidence": "stated"
+      },
+      {
+        "name": "Finance department",
+        "description": "Executes payments.",
+        "owner": "CFO",
+        "confidence": "stated"
+      }
+    ],
+    "bus_roles": [
+      {
+        "name": "Claims assessor",
+        "description": "Decides whether and what to pay.",
+        "confidence": "stated"
+      },
+      {
+        "name": "Payments officer",
+        "description": "Releases approved payments.",
+        "confidence": "stated"
+      }
+    ],
+    "bus_processes": [
+      {
+        "name": "Register claim",
+        "description": "Capture the claim and check it is complete.",
+        "status": "changed",
+        "owner": "Claims department",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Assess claim",
+        "description": "Decide liability and amount.",
+        "status": "changed",
+        "owner": "Claims department",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Pay claim",
+        "description": "Release the payment and close the claim.",
+        "status": "as-is",
+        "owner": "Finance department",
+        "criticality": "high",
+        "confidence": "stated"
+      }
+    ],
+    "bus_services": [
+      {
+        "name": "Claims handling",
+        "description": "What a policyholder experiences when they claim.",
+        "owner": "Head of claims",
+        "criticality": "high",
+        "confidence": "stated"
+      }
+    ],
+    "bus_objects": [
+      {
+        "name": "Claim",
+        "description": "One reported loss and everything about it.",
+        "owner": "Head of claims",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Policy",
+        "description": "The contract the claim is made against.",
+        "owner": "Underwriting",
+        "criticality": "high",
+        "confidence": "stated"
+      }
+    ],
+    "bus_products": [
+      {
+        "name": "Home insurance",
+        "description": "Buildings and contents cover.",
+        "owner": "Product management",
+        "confidence": "stated"
+      }
+    ],
+    "app_components": [
+      {
+        "name": "Mainframe claims engine",
+        "description": "The system being replaced.",
+        "status": "removed",
+        "owner": "IT operations",
+        "criticality": "high",
+        "cost_build": "n/a",
+        "cost_run": "1.4m per year",
+        "confidence": "stated"
+      },
+      {
+        "name": "Claims platform",
+        "description": "The replacement.",
+        "status": "new",
+        "owner": "Claims IT",
+        "criticality": "high",
+        "cost_build": "3.2m one-off",
+        "cost_run": "0.9m per year",
+        "confidence": "stated"
+      },
+      {
+        "name": "Payment hub",
+        "description": "Existing shared payment service.",
+        "status": "as-is",
+        "owner": "Finance IT",
+        "criticality": "high",
+        "cost_build": "",
+        "cost_run": "0.3m per year",
+        "confidence": "stated"
+      }
+    ],
+    "app_services": [
+      {
+        "name": "Claim registration service",
+        "description": "Accepts a new claim.",
+        "status": "new",
+        "owner": "Claims IT",
+        "confidence": "stated"
+      },
+      {
+        "name": "Assessment support service",
+        "description": "Scores and routes a claim.",
+        "status": "new",
+        "owner": "Claims IT",
+        "confidence": "stated"
+      },
+      {
+        "name": "Payment execution service",
+        "description": "Sends a payment instruction.",
+        "status": "as-is",
+        "owner": "Finance IT",
+        "confidence": "stated"
+      }
+    ],
+    "app_interfaces": [
+      {
+        "name": "Claims REST API",
+        "description": "Used by the portal and by internal tools.",
+        "status": "new",
+        "confidence": "stated"
+      }
+    ],
+    "app_data_objects": [
+      {
+        "name": "Claim record",
+        "description": "The stored claim and its history.",
+        "status": "new",
+        "owner": "Claims IT",
+        "criticality": "high",
+        "confidence": "stated"
+      },
+      {
+        "name": "Payment instruction",
+        "description": "What is sent to the bank.",
+        "status": "as-is",
+        "owner": "Finance IT",
+        "criticality": "high",
+        "confidence": "stated"
+      }
+    ],
+    "tech_nodes": [
+      {
+        "name": "EU container platform",
+        "description": "Managed Kubernetes in the Amsterdam region.",
+        "status": "new",
+        "owner": "Platform team",
+        "cost_run": "0.4m per year",
+        "confidence": "stated"
+      },
+      {
+        "name": "Mainframe",
+        "description": "The system being decommissioned.",
+        "status": "removed",
+        "owner": "IT operations",
+        "cost_run": "0.8m per year",
+        "confidence": "stated"
+      }
+    ],
+    "tech_system_software": [
+      {
+        "name": "PostgreSQL 16",
+        "description": "Claims database.",
+        "status": "new",
+        "owner": "Platform team",
+        "confidence": "stated"
+      }
+    ],
+    "tech_services": [
+      {
+        "name": "Managed database service",
+        "description": "Backed-up, EU-hosted database.",
+        "status": "new",
+        "owner": "Platform team",
+        "confidence": "stated"
+      }
+    ],
+    "tech_artifacts": [
+      {
+        "name": "Claims platform container image",
+        "description": "Built by the delivery pipeline.",
+        "status": "new",
+        "confidence": "stated"
+      }
+    ],
+    "tech_networks": [
+      {
+        "name": "Internal service network",
+        "description": "Private network between platform services.",
+        "status": "as-is",
+        "confidence": "stated"
+      }
+    ],
+    "impl_work_packages": [
+      {
+        "name": "Build the claims platform",
+        "description": "Configure and integrate the new platform.",
+        "owner": "Claims IT",
+        "cost_build": "3.2m",
+        "confidence": "stated"
+      },
+      {
+        "name": "Migrate claims data",
+        "description": "Move open and closed claims across.",
+        "owner": "Data team",
+        "cost_build": "0.4m",
+        "confidence": "stated"
+      },
+      {
+        "name": "Decommission the mainframe",
+        "description": "Switch off and archive.",
+        "owner": "IT operations",
+        "cost_build": "0.2m",
+        "confidence": "stated"
+      }
+    ],
+    "impl_deliverables": [
+      {
+        "name": "Claims platform in production",
+        "description": "Live and handling new claims.",
+        "owner": "Claims IT",
+        "confidence": "stated"
+      },
+      {
+        "name": "Migrated claims history",
+        "description": "Seven years of claims available.",
+        "owner": "Data team",
+        "confidence": "stated"
+      }
+    ],
+    "impl_plateaus": [
+      {
+        "name": "Today",
+        "description": "Everything runs on the mainframe.",
+        "owner": "",
+        "confidence": "stated"
+      },
+      {
+        "name": "Parallel running",
+        "description": "New claims on the platform, history on the mainframe.",
+        "owner": "",
+        "confidence": "stated"
+      },
+      {
+        "name": "Target",
+        "description": "Everything on the platform, mainframe gone.",
+        "owner": "",
+        "confidence": "stated"
+      }
+    ],
+    "impl_gaps": [
+      {
+        "name": "No automated intake today",
+        "description": "All claims are re-keyed by hand.",
+        "criticality": "high",
+        "confidence": "stated"
+      }
+    ],
+    "rel_actor_performs_process": [
+      {
+        "source": "el-0000001c",
+        "target": "el-00000020"
+      },
+      {
+        "source": "el-0000001c",
+        "target": "el-00000021"
+      },
+      {
+        "source": "el-0000001d",
+        "target": "el-00000022"
+      }
+    ],
+    "rel_process_sequence": [
+      {
+        "source": "el-00000020",
+        "target": "el-00000021"
+      },
+      {
+        "source": "el-00000021",
+        "target": "el-00000022"
+      }
+    ],
+    "rel_service_serves_process": [
+      {
+        "source": "el-00000023",
+        "target": "el-00000020"
+      }
+    ],
+    "rel_product_bundles": [
+      {
+        "source": "el-00000026",
+        "target": "el-00000023"
+      }
+    ],
+    "rel_app_supports_process": [
+      {
+        "source": "el-00000028",
+        "target": "el-00000020"
+      },
+      {
+        "source": "el-00000028",
+        "target": "el-00000021"
+      },
+      {
+        "source": "el-00000029",
+        "target": "el-00000022"
+      },
+      {
+        "source": "el-00000027",
+        "target": "el-00000021"
+      }
+    ],
+    "rel_app_to_app": [
+      {
+        "source": "el-00000028",
+        "target": "el-00000029"
+      }
+    ],
+    "rel_app_accesses_data": [
+      {
+        "source": "el-00000028",
+        "target": "el-0000002e",
+        "access_mode": "readwrite"
+      },
+      {
+        "source": "el-00000029",
+        "target": "el-0000002f",
+        "access_mode": "write"
+      }
+    ],
+    "rel_node_hosts_app": [
+      {
+        "source": "el-00000030",
+        "target": "el-00000028"
+      },
+      {
+        "source": "el-00000031",
+        "target": "el-00000027"
+      }
+    ],
+    "rel_node_contains": [
+      {
+        "source": "el-00000030",
+        "target": "el-00000032"
+      }
+    ],
+    "rel_tech_serves_app": [
+      {
+        "source": "el-00000033",
+        "target": "el-00000028"
+      }
+    ],
+    "rel_capability_realized": [
+      {
+        "source": "el-00000028",
+        "target": "el-00000013"
+      },
+      {
+        "source": "el-00000029",
+        "target": "el-00000014"
+      },
+      {
+        "source": "el-00000021",
+        "target": "el-00000013"
+      },
+      {
+        "source": "el-00000016",
+        "target": "el-00000013"
+      }
+    ],
+    "rel_value_stream_sequence": [
+      {
+        "source": "el-00000017",
+        "target": "el-00000018"
+      },
+      {
+        "source": "el-00000018",
+        "target": "el-00000019"
+      }
+    ],
+    "rel_requirement_realizes": [
+      {
+        "source": "el-0000000e",
+        "target": "el-00000008"
+      },
+      {
+        "source": "el-0000000f",
+        "target": "el-0000000d"
+      },
+      {
+        "source": "el-00000010",
+        "target": "el-00000008"
+      }
+    ],
+    "rel_driver_from_stakeholder": [
+      {
+        "source": "el-00000001",
+        "target": "el-00000005"
+      },
+      {
+        "source": "el-00000002",
+        "target": "el-00000004"
+      },
+      {
+        "source": "el-00000003",
+        "target": "el-0000000d"
+      }
+    ],
+    "rel_assessment_influences": [
+      {
+        "source": "el-00000006",
+        "target": "el-00000004"
+      },
+      {
+        "source": "el-00000007",
+        "target": "el-00000005"
+      }
+    ],
+    "rel_realizes_goal": [
+      {
+        "source": "el-00000028",
+        "target": "el-0000000e"
+      },
+      {
+        "source": "el-00000028",
+        "target": "el-00000009"
+      },
+      {
+        "source": "el-00000030",
+        "target": "el-0000000d"
+      }
+    ],
+    "rel_workpackage_delivers": [
+      {
+        "source": "el-00000036",
+        "target": "el-00000039"
+      },
+      {
+        "source": "el-00000037",
+        "target": "el-0000003a"
+      }
+    ],
+    "rel_deliverable_reaches_plateau": [
+      {
+        "source": "el-00000039",
+        "target": "el-0000003c"
+      },
+      {
+        "source": "el-0000003a",
+        "target": "el-0000003d"
+      }
+    ],
+    "rel_plateau_sequence": [
+      {
+        "source": "el-0000003b",
+        "target": "el-0000003c"
+      },
+      {
+        "source": "el-0000003c",
+        "target": "el-0000003d"
+      }
+    ],
+    "rel_object_structure": [
+      {
+        "source": "el-0000002e",
+        "target": "el-00000024"
+      },
+      {
+        "source": "el-0000002f",
+        "target": "el-00000024"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "id": "el-00000001",
+      "type": "Stakeholder",
+      "layer": "motivation",
+      "name": "Head of claims",
+      "description": "Owns the claims operation.",
+      "status": "as-is",
+      "owner": "M. Vermeer",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_stakeholders",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000002",
+      "type": "Stakeholder",
+      "layer": "motivation",
+      "name": "Chief information officer",
+      "description": "Owns the platform estate.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_stakeholders",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000003",
+      "type": "Stakeholder",
+      "layer": "motivation",
+      "name": "Data protection officer",
+      "description": "Owns lawful handling of claimant data.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_stakeholders",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000004",
+      "type": "Driver",
+      "layer": "motivation",
+      "name": "Mainframe support ends",
+      "description": "The vendor withdraws support next year.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_drivers",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000005",
+      "type": "Driver",
+      "layer": "motivation",
+      "name": "Claims handling is too slow",
+      "description": "Average settlement takes eleven days.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "medium",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_drivers",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000006",
+      "type": "Assessment",
+      "layer": "motivation",
+      "name": "No in-house mainframe skills remain",
+      "description": "Two of three specialists retire this year.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_assessments",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000007",
+      "type": "Assessment",
+      "layer": "motivation",
+      "name": "Manual re-keying causes most delay",
+      "description": "Measured across 400 sampled claims.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_assessments",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000008",
+      "type": "Goal",
+      "layer": "motivation",
+      "name": "Settle claims within three days",
+      "description": "Median, measured monthly.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_goals",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000009",
+      "type": "Goal",
+      "layer": "motivation",
+      "name": "Run on supported technology",
+      "description": "No component past its support date.",
+      "status": "as-is",
+      "owner": "CIO",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_goals",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000a",
+      "type": "Outcome",
+      "layer": "motivation",
+      "name": "Median settlement time of three days",
+      "description": "Reported in the monthly operations pack.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_outcomes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000b",
+      "type": "Outcome",
+      "layer": "motivation",
+      "name": "Zero unsupported components in production",
+      "description": "Checked at each release.",
+      "status": "as-is",
+      "owner": "CIO",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_outcomes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000c",
+      "type": "Principle",
+      "layer": "motivation",
+      "name": "Buy before build",
+      "description": "Only build what is genuinely specific to us.",
+      "status": "as-is",
+      "owner": "Architecture board",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_principles",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000d",
+      "type": "Principle",
+      "layer": "motivation",
+      "name": "Claimant data stays inside the EU",
+      "description": "Applies to storage, processing and backups.",
+      "status": "as-is",
+      "owner": "DPO",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_principles",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000e",
+      "type": "Requirement",
+      "layer": "motivation",
+      "name": "Automatic intake of digital claim forms",
+      "description": "No re-keying from the portal.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_requirements",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000000f",
+      "type": "Requirement",
+      "layer": "motivation",
+      "name": "Audit trail for every assessment decision",
+      "description": "Retained for seven years.",
+      "status": "as-is",
+      "owner": "DPO",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_requirements",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000010",
+      "type": "Requirement",
+      "layer": "motivation",
+      "name": "Straight-through processing for simple claims",
+      "description": "Under a defined value threshold.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "medium",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_requirements",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000011",
+      "type": "Constraint",
+      "layer": "motivation",
+      "name": "Delivery before December next year",
+      "description": "The support end date is fixed.",
+      "status": "as-is",
+      "owner": "Programme board",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_constraints",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000012",
+      "type": "Constraint",
+      "layer": "motivation",
+      "name": "No increase in run cost",
+      "description": "The operating budget is flat.",
+      "status": "as-is",
+      "owner": "CFO",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:mot_constraints",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000013",
+      "type": "Capability",
+      "layer": "strategy",
+      "name": "Claims assessment",
+      "description": "Deciding what is payable.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_capabilities",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000014",
+      "type": "Capability",
+      "layer": "strategy",
+      "name": "Payment execution",
+      "description": "Getting money to the claimant.",
+      "status": "as-is",
+      "owner": "Finance",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_capabilities",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000015",
+      "type": "Capability",
+      "layer": "strategy",
+      "name": "Fraud screening",
+      "description": "Spotting claims that need a closer look.",
+      "status": "as-is",
+      "owner": "Risk",
+      "criticality": "medium",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_capabilities",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000016",
+      "type": "Resource",
+      "layer": "strategy",
+      "name": "Claims assessor team",
+      "description": "Twenty-eight assessors across two sites.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "n/a",
+      "cost_run": "approx 2.1m per year",
+      "source": "answer:str_resources",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000017",
+      "type": "ValueStream",
+      "layer": "strategy",
+      "name": "Report a claim",
+      "description": "Claimant tells us something happened.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_value_streams",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000018",
+      "type": "ValueStream",
+      "layer": "strategy",
+      "name": "Assess the claim",
+      "description": "We decide what is payable.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_value_streams",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000019",
+      "type": "ValueStream",
+      "layer": "strategy",
+      "name": "Settle the claim",
+      "description": "We pay and close.",
+      "status": "as-is",
+      "owner": "Finance",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_value_streams",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001a",
+      "type": "CourseOfAction",
+      "layer": "strategy",
+      "name": "Buy a claims package",
+      "description": "Configure a market product.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_courses",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001b",
+      "type": "CourseOfAction",
+      "layer": "strategy",
+      "name": "Extend case management",
+      "description": "Build claims handling onto what we already run.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:str_courses",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001c",
+      "type": "BusinessActor",
+      "layer": "business",
+      "name": "Claims department",
+      "description": "Handles all private lines claims.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_actors",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001d",
+      "type": "BusinessActor",
+      "layer": "business",
+      "name": "Finance department",
+      "description": "Executes payments.",
+      "status": "as-is",
+      "owner": "CFO",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_actors",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001e",
+      "type": "BusinessRole",
+      "layer": "business",
+      "name": "Claims assessor",
+      "description": "Decides whether and what to pay.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_roles",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000001f",
+      "type": "BusinessRole",
+      "layer": "business",
+      "name": "Payments officer",
+      "description": "Releases approved payments.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_roles",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000020",
+      "type": "BusinessProcess",
+      "layer": "business",
+      "name": "Register claim",
+      "description": "Capture the claim and check it is complete.",
+      "status": "changed",
+      "owner": "Claims department",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_processes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000021",
+      "type": "BusinessProcess",
+      "layer": "business",
+      "name": "Assess claim",
+      "description": "Decide liability and amount.",
+      "status": "changed",
+      "owner": "Claims department",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_processes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000022",
+      "type": "BusinessProcess",
+      "layer": "business",
+      "name": "Pay claim",
+      "description": "Release the payment and close the claim.",
+      "status": "as-is",
+      "owner": "Finance department",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_processes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000023",
+      "type": "BusinessService",
+      "layer": "business",
+      "name": "Claims handling",
+      "description": "What a policyholder experiences when they claim.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_services",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000024",
+      "type": "BusinessObject",
+      "layer": "business",
+      "name": "Claim",
+      "description": "One reported loss and everything about it.",
+      "status": "as-is",
+      "owner": "Head of claims",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_objects",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000025",
+      "type": "BusinessObject",
+      "layer": "business",
+      "name": "Policy",
+      "description": "The contract the claim is made against.",
+      "status": "as-is",
+      "owner": "Underwriting",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_objects",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000026",
+      "type": "Product",
+      "layer": "business",
+      "name": "Home insurance",
+      "description": "Buildings and contents cover.",
+      "status": "as-is",
+      "owner": "Product management",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:bus_products",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000027",
+      "type": "ApplicationComponent",
+      "layer": "application",
+      "name": "Mainframe claims engine",
+      "description": "The system being replaced.",
+      "status": "removed",
+      "owner": "IT operations",
+      "criticality": "high",
+      "cost_build": "n/a",
+      "cost_run": "1.4m per year",
+      "source": "answer:app_components",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000028",
+      "type": "ApplicationComponent",
+      "layer": "application",
+      "name": "Claims platform",
+      "description": "The replacement.",
+      "status": "new",
+      "owner": "Claims IT",
+      "criticality": "high",
+      "cost_build": "3.2m one-off",
+      "cost_run": "0.9m per year",
+      "source": "answer:app_components",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000029",
+      "type": "ApplicationComponent",
+      "layer": "application",
+      "name": "Payment hub",
+      "description": "Existing shared payment service.",
+      "status": "as-is",
+      "owner": "Finance IT",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "0.3m per year",
+      "source": "answer:app_components",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002a",
+      "type": "ApplicationService",
+      "layer": "application",
+      "name": "Claim registration service",
+      "description": "Accepts a new claim.",
+      "status": "new",
+      "owner": "Claims IT",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_services",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002b",
+      "type": "ApplicationService",
+      "layer": "application",
+      "name": "Assessment support service",
+      "description": "Scores and routes a claim.",
+      "status": "new",
+      "owner": "Claims IT",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_services",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002c",
+      "type": "ApplicationService",
+      "layer": "application",
+      "name": "Payment execution service",
+      "description": "Sends a payment instruction.",
+      "status": "as-is",
+      "owner": "Finance IT",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_services",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002d",
+      "type": "ApplicationInterface",
+      "layer": "application",
+      "name": "Claims REST API",
+      "description": "Used by the portal and by internal tools.",
+      "status": "new",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_interfaces",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002e",
+      "type": "DataObject",
+      "layer": "application",
+      "name": "Claim record",
+      "description": "The stored claim and its history.",
+      "status": "new",
+      "owner": "Claims IT",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_data_objects",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000002f",
+      "type": "DataObject",
+      "layer": "application",
+      "name": "Payment instruction",
+      "description": "What is sent to the bank.",
+      "status": "as-is",
+      "owner": "Finance IT",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:app_data_objects",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000030",
+      "type": "Node",
+      "layer": "technology",
+      "name": "EU container platform",
+      "description": "Managed Kubernetes in the Amsterdam region.",
+      "status": "new",
+      "owner": "Platform team",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "0.4m per year",
+      "source": "answer:tech_nodes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000031",
+      "type": "Node",
+      "layer": "technology",
+      "name": "Mainframe",
+      "description": "The system being decommissioned.",
+      "status": "removed",
+      "owner": "IT operations",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "0.8m per year",
+      "source": "answer:tech_nodes",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000032",
+      "type": "SystemSoftware",
+      "layer": "technology",
+      "name": "PostgreSQL 16",
+      "description": "Claims database.",
+      "status": "new",
+      "owner": "Platform team",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:tech_system_software",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000033",
+      "type": "TechnologyService",
+      "layer": "technology",
+      "name": "Managed database service",
+      "description": "Backed-up, EU-hosted database.",
+      "status": "new",
+      "owner": "Platform team",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:tech_services",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000034",
+      "type": "Artifact",
+      "layer": "technology",
+      "name": "Claims platform container image",
+      "description": "Built by the delivery pipeline.",
+      "status": "new",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:tech_artifacts",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000035",
+      "type": "CommunicationNetwork",
+      "layer": "technology",
+      "name": "Internal service network",
+      "description": "Private network between platform services.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:tech_networks",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000036",
+      "type": "WorkPackage",
+      "layer": "implementation",
+      "name": "Build the claims platform",
+      "description": "Configure and integrate the new platform.",
+      "status": "as-is",
+      "owner": "Claims IT",
+      "criticality": "unknown",
+      "cost_build": "3.2m",
+      "cost_run": "",
+      "source": "answer:impl_work_packages",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000037",
+      "type": "WorkPackage",
+      "layer": "implementation",
+      "name": "Migrate claims data",
+      "description": "Move open and closed claims across.",
+      "status": "as-is",
+      "owner": "Data team",
+      "criticality": "unknown",
+      "cost_build": "0.4m",
+      "cost_run": "",
+      "source": "answer:impl_work_packages",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000038",
+      "type": "WorkPackage",
+      "layer": "implementation",
+      "name": "Decommission the mainframe",
+      "description": "Switch off and archive.",
+      "status": "as-is",
+      "owner": "IT operations",
+      "criticality": "unknown",
+      "cost_build": "0.2m",
+      "cost_run": "",
+      "source": "answer:impl_work_packages",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-00000039",
+      "type": "Deliverable",
+      "layer": "implementation",
+      "name": "Claims platform in production",
+      "description": "Live and handling new claims.",
+      "status": "as-is",
+      "owner": "Claims IT",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_deliverables",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000003a",
+      "type": "Deliverable",
+      "layer": "implementation",
+      "name": "Migrated claims history",
+      "description": "Seven years of claims available.",
+      "status": "as-is",
+      "owner": "Data team",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_deliverables",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000003b",
+      "type": "Plateau",
+      "layer": "implementation",
+      "name": "Today",
+      "description": "Everything runs on the mainframe.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_plateaus",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000003c",
+      "type": "Plateau",
+      "layer": "implementation",
+      "name": "Parallel running",
+      "description": "New claims on the platform, history on the mainframe.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_plateaus",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000003d",
+      "type": "Plateau",
+      "layer": "implementation",
+      "name": "Target",
+      "description": "Everything on the platform, mainframe gone.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "unknown",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_plateaus",
+      "confidence": "stated"
+    },
+    {
+      "id": "el-0000003e",
+      "type": "Gap",
+      "layer": "implementation",
+      "name": "No automated intake today",
+      "description": "All claims are re-keyed by hand.",
+      "status": "as-is",
+      "owner": "",
+      "criticality": "high",
+      "cost_build": "",
+      "cost_run": "",
+      "source": "answer:impl_gaps",
+      "confidence": "stated"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rel-0000003f",
+      "type": "assignment",
+      "source": "el-0000001c",
+      "target": "el-00000020",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000040",
+      "type": "assignment",
+      "source": "el-0000001c",
+      "target": "el-00000021",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000041",
+      "type": "assignment",
+      "source": "el-0000001d",
+      "target": "el-00000022",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000042",
+      "type": "triggering",
+      "source": "el-00000020",
+      "target": "el-00000021",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000043",
+      "type": "triggering",
+      "source": "el-00000021",
+      "target": "el-00000022",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000044",
+      "type": "serving",
+      "source": "el-00000023",
+      "target": "el-00000020",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000045",
+      "type": "aggregation",
+      "source": "el-00000026",
+      "target": "el-00000023",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000046",
+      "type": "serving",
+      "source": "el-00000028",
+      "target": "el-00000020",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000047",
+      "type": "serving",
+      "source": "el-00000028",
+      "target": "el-00000021",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000048",
+      "type": "serving",
+      "source": "el-00000029",
+      "target": "el-00000022",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000049",
+      "type": "serving",
+      "source": "el-00000027",
+      "target": "el-00000021",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004a",
+      "type": "serving",
+      "source": "el-00000028",
+      "target": "el-00000029",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004b",
+      "type": "access",
+      "source": "el-00000028",
+      "target": "el-0000002e",
+      "label": "read/write",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004c",
+      "type": "access",
+      "source": "el-00000029",
+      "target": "el-0000002f",
+      "label": "write",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004d",
+      "type": "assignment",
+      "source": "el-00000030",
+      "target": "el-00000028",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004e",
+      "type": "assignment",
+      "source": "el-00000031",
+      "target": "el-00000027",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000004f",
+      "type": "composition",
+      "source": "el-00000030",
+      "target": "el-00000032",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000050",
+      "type": "serving",
+      "source": "el-00000033",
+      "target": "el-00000028",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000051",
+      "type": "realization",
+      "source": "el-00000028",
+      "target": "el-00000013",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000052",
+      "type": "realization",
+      "source": "el-00000029",
+      "target": "el-00000014",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000053",
+      "type": "realization",
+      "source": "el-00000021",
+      "target": "el-00000013",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000054",
+      "type": "assignment",
+      "source": "el-00000016",
+      "target": "el-00000013",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000055",
+      "type": "triggering",
+      "source": "el-00000017",
+      "target": "el-00000018",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000056",
+      "type": "triggering",
+      "source": "el-00000018",
+      "target": "el-00000019",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000057",
+      "type": "realization",
+      "source": "el-0000000e",
+      "target": "el-00000008",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000058",
+      "type": "realization",
+      "source": "el-0000000f",
+      "target": "el-0000000d",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000059",
+      "type": "realization",
+      "source": "el-00000010",
+      "target": "el-00000008",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005a",
+      "type": "association",
+      "source": "el-00000001",
+      "target": "el-00000005",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005b",
+      "type": "association",
+      "source": "el-00000002",
+      "target": "el-00000004",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005c",
+      "type": "association",
+      "source": "el-00000003",
+      "target": "el-0000000d",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005d",
+      "type": "influence",
+      "source": "el-00000006",
+      "target": "el-00000004",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005e",
+      "type": "influence",
+      "source": "el-00000007",
+      "target": "el-00000005",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-0000005f",
+      "type": "realization",
+      "source": "el-00000028",
+      "target": "el-0000000e",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000060",
+      "type": "realization",
+      "source": "el-00000028",
+      "target": "el-00000009",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000061",
+      "type": "realization",
+      "source": "el-00000030",
+      "target": "el-0000000d",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000062",
+      "type": "realization",
+      "source": "el-00000036",
+      "target": "el-00000039",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000063",
+      "type": "realization",
+      "source": "el-00000037",
+      "target": "el-0000003a",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000064",
+      "type": "realization",
+      "source": "el-00000039",
+      "target": "el-0000003c",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000065",
+      "type": "realization",
+      "source": "el-0000003a",
+      "target": "el-0000003d",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000066",
+      "type": "triggering",
+      "source": "el-0000003b",
+      "target": "el-0000003c",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000067",
+      "type": "triggering",
+      "source": "el-0000003c",
+      "target": "el-0000003d",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000068",
+      "type": "realization",
+      "source": "el-0000002e",
+      "target": "el-00000024",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    },
+    {
+      "id": "rel-00000069",
+      "type": "realization",
+      "source": "el-0000002f",
+      "target": "el-00000024",
+      "label": "",
+      "derived_from": "question",
+      "legality": "exact"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Mainframe support genuinely ends in December next year",
+      "owner": "Vendor account manager",
+      "verify_by": "Confirm in writing at the next quarterly review."
+    },
+    {
+      "text": "Claims volume stays within 10 percent of today",
+      "owner": "Head of claims",
+      "verify_by": "Check against the annual plan before the design is frozen."
+    }
+  ],
+  "generated": {
+    "viewpoints": [],
+    "skipped": []
+  }
+}

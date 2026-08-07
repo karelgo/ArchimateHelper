@@ -1,0 +1,186 @@
+# Decisions
+
+One entry per choice `SPEC.md` left open, or per place where following the spec
+literally would have produced something wrong. Newest at the bottom of each
+section.
+
+---
+
+## Corrections to the spec
+
+### 1. `archiType` is `oct`, not `octa`
+
+`SPEC.md` section 11 says *"`archiType` is `square` for structure elements,
+`rounded` for behaviour elements, `octa` for motivation elements."*
+
+The draw.io ArchiMate 3 shape (`shapes/mxArchiMate3.js` in `jgraph/drawio`)
+compares the style value against the literal `'oct'` and falls through to a
+plain rectangle for anything else. Emitting `octa` would have silently produced
+rectangles for every motivation element — no error, no warning, just a wrong
+diagram. We emit `oct`.
+
+Verified by rendering a page through diagrams.net's own export and confirming
+the octagons appear.
+
+### 2. `appType` for interfaces is `interface`, not `iface`
+
+Same source. The spec's example list also uses `req`, `princ`, `workPkg` and
+`deliv`; the real palette uses `requirement`, `principle`, `workPackage` and
+`deliverable`. The full table was read out of
+`js/diagramly/sidebar/Sidebar-ArchiMate3.js` and cross-checked against the
+`appType` enum in `shapes/mxArchiMate3.js`, rather than guessed. It lives in
+`app/model/element_types.py`.
+
+### 3. Four element types carry no `archiType` at all
+
+Device, Deliverable, Plateau and Gap are drawn by their `appType` alone in the
+draw.io palette. Their catalogue rows have `archi_type = None` and the writer
+omits the key, matching the palette exactly.
+
+### 4. Layer keys: section 7 wins, section 9 is display only
+
+Section 7 lists `layers_in_scope` as `technology` and `implementation`; section
+9's colour table calls the same layers *"technology and physical"* and
+*"implementation and migration"*. The short slugs are the identity used
+everywhere in code and in the stored session; the long names are display labels
+in `LAYER_LABELS`.
+
+### 5. The generation timestamp is injected, not read from the clock
+
+Section 11 requires a generation timestamp on every page. Section 15 requires a
+byte-stable golden file. Those are only compatible if the clock is injectable,
+so `AppConfig.clock` is a callable and the tests freeze it. Nothing else in the
+codebase calls `datetime.now()`.
+
+### 6. `required` is a list of clauses, not a `{type: count}` mapping
+
+Section 10 shows `"required": {"ApplicationComponent": 1, "BusinessProcess": 1}`.
+Several viewpoints in the same section's table cannot be expressed that way:
+*"one stakeholder and one driver **or** goal"*, *"elements in at least three
+layers"*, *"one relationship between two application components"*. `required` is
+therefore a list of clauses of kind `elements`, `layers` or `relationships`. A
+viewpoint is generated when every clause is satisfied. Clauses also carry the
+noun used to build the skip reason.
+
+### 7. Access relationships may start at active structure
+
+`rule_accesses_passive` allows `active` and `interface` sources, not only
+behaviour. ArchiMate 3.2: *"the access relationship models the ability of
+behavior **and active structure** elements to observe or act upon passive
+structure elements."* Without this, the questionnaire's own "which application
+reads or writes which data" grid would have produced a flagged fallback for
+every answer, because users name the application, not one of its functions.
+
+---
+
+## Choices the spec left open
+
+### Legality table
+
+- **Built from rules, stored as a table.** `LEGALITY` is a real
+  `Dict[(source, target), List[str]]`, built once at import time by applying
+  thirteen named rules. Typing ~3400 pairs by hand would be unreadable and
+  unmaintainable; a rule set that produces an inspectable table is both.
+- **`association` is appended to every in-table pair.** Association is legal
+  between any two ArchiMate elements, so offering it never invents anything, and
+  a user who deliberately picks it still gets `legality: "exact"`.
+- **A pair no rule matches is absent from the table.** `resolve()` then returns
+  `association` with `legality: "fallback-association"` and the summary flags it.
+  This is the spec's fallback concept: the flag does not mean "illegal", it means
+  "ArchiMate has no structural relationship for this pairing in this direction —
+  check you did not mean the other way round".
+- **Access direction is encoded in the arrows.** `read` points back at the
+  behaviour, `write` points at the object, `read/write` points both ways. The
+  spec's tabulated `access` style is the `write` form and is used as the default.
+
+### The grid default
+
+A grid names one `default_relationship` but covers several type pairings. Where
+that default is not legal for a particular pair, `engine.grid_default()` uses the
+strongest legal relationship for that pair instead — a Resource pointing at a
+Capability is an assignment, not a realization. The front end and the engine call
+the same function, so what the user sees is what gets written.
+
+### Interview and model
+
+- **Elements are a pure function of the answers.** Applying an answer rebuilds
+  the elements sourced from that question rather than patching them, so the model
+  cannot drift from what the user typed. Ids are reused by name so relationships
+  survive a rename or a reorder.
+- **Review edits are written back into the stored answer.** Otherwise
+  re-answering the originating question would quietly undo a correction.
+- **Element ids retry on collision.** The spec asks for an 8-hex-character
+  suffix, which is 32 bits. Retrying until the id is free costs nothing.
+- **Step completeness is derived, not tracked.** A step is complete when every
+  visible required question is answered. Adding a `visited` flag would have meant
+  changing the session schema for something the rail can show as "N of M
+  answered".
+- **Assumptions are collected with an `item_list`,** not a new question type, so
+  the engine gains no mechanics for one question (`maps_to.collection`).
+
+### Relationship step
+
+The spec says "guided grids, each constrained to a legal pairing" and forbids a
+free-form graph editor. Implemented as a real matrix: sources are rows, targets
+are columns, and each cell is a `<select>` containing only the relationships
+legal for that pair. Row and column filters keep large grids usable; anything
+past 25 rows or columns is hidden behind the filter with a visible note saying
+so.
+
+### Viewpoints and layout
+
+- **`focus_types`.** Some viewpoints would otherwise drag in every element of a
+  whole layer. Where a viewpoint declares focus types, elements outside them
+  appear only when actually connected to a focus element.
+- **The split rule.** Over 25 elements, the page becomes a summary page (the 25
+  most connected elements, ranked by degree, ties broken by model order) plus
+  detail pages built from the connected components of the dominant relationship,
+  packed greedily. Both the ranking and the packing are deterministic. The page
+  note says which it is and why.
+- **Canvas height.** `pageWidth`/`pageHeight` stay at the specified 1600 by 1200,
+  which is draw.io's *printed page* size. A full six-layer page legitimately
+  needs more vertical room than one printed page, and draw.io handles that
+  natively. Validator check 5 therefore reads as: nothing may have a negative
+  coordinate, nothing may extend past `pageWidth`, and nothing may pass
+  `MAX_CANVAS_HEIGHT` (4800, four printed pages) — which is what catches a
+  runaway layout.
+
+### draw.io output
+
+- **Elements and edges are `<object>` wrappers around their `<mxCell>`.**
+  draw.io supports this natively (it is how "Edit Data" round-trips). It means
+  the ArchiMate type, the model id and the legality marker survive into the file
+  as real attributes, so the validator reads them back instead of guessing from
+  label text. It also gives the tooltip attribute the spec asks for.
+- **Status overlay colours:** new `#00994d`, changed `#d79b00`, removed
+  `#cc0000` plus `dashed=1`. The spec named the colours, not the hexes.
+- **The element style template is the spec's, verbatim**, minus the two
+  corrected values above. `outlineConnect=0` from the real palette was *not*
+  added, to keep the template exactly as specified.
+
+### Storage and concurrency
+
+- **Local writes are atomic** (temp file plus `os.replace`), so a crash mid-save
+  cannot truncate a session.
+- **Saves are serialised per session.** Answers save as they are typed, so two
+  fields edited within a second of each other produce two overlapping requests.
+  Without a lock the second one loads the session before the first has written
+  it and the first answer is silently lost — this was a real bug, found by
+  driving the UI, and `test_concurrent_autosaves_do_not_lose_answers` fails
+  without the fix. There is a `threading.Lock` per session on the server and a
+  promise queue on the client.
+
+### Front end
+
+- **`local_layout.html` is the only file that knows the other three exist.** The
+  body placeholder appears exactly once in it, and `run_local.py` refuses to
+  render if it appears more or fewer times — a second copy inside a comment used
+  to be substituted too, which broke out of the comment and leaked its tail onto
+  the page.
+- **All CSS is scoped under `#am-app`,** since the Dataiku CSS tab is injected
+  into the surrounding DSS page.
+
+### Repository layout
+
+Built at the repository root rather than inside a nested `archimate-interviewer/`
+directory as section 4's tree shows, because the repository *is* the project.
