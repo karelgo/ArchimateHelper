@@ -7,6 +7,7 @@ would supply it, because telling the user what is missing is half the product.
 
 from typing import Dict, List, Optional
 
+from .. import i18n
 from ..model import element_types as et
 from ..model import relationships as rel
 from . import registry
@@ -118,27 +119,39 @@ def _step_that_supplies(clause, questionnaire):
     return None
 
 
-def _clause_reason(clause, model, questionnaire):
+def _clause_reason(clause, model, messages):
     _, found = _clause_matches(model, clause)
     if clause["kind"] == "layers":
-        return "only %d %s content, and %d are needed" % (
-            found,
-            "layer has" if found == 1 else "layers have",
-            clause["count"],
+        return messages.t(
+            "selector.reason.layers",
+            found=found,
+            layer_word=messages.t(
+                "selector.layers.one" if found == 1 else "selector.layers.many"
+            ),
+            count=clause["count"],
         )
+    one = messages.t("noun.%s.one" % clause["noun"])
+    many = messages.t("noun.%s.many" % clause["noun"])
     if found == 0:
         if clause["count"] == 1:
-            return "no %s was captured" % clause["label"]
-        return "no %s were captured" % clause["plural"]
-    return "only %d of the %d %s needed were captured" % (
-        found,
-        clause["count"],
-        clause["plural"],
+            return messages.t("selector.reason.none_one", noun=one)
+        return messages.t("selector.reason.none_many", noun=many)
+    return messages.t(
+        "selector.reason.partial",
+        found=found,
+        count=clause["count"],
+        noun=many,
+        verb=messages.t(
+            "selector.reason.partial_verb_one"
+            if found == 1
+            else "selector.reason.partial_verb_many"
+        ),
     )
 
 
-def evaluate(model, questionnaire, viewpoint):
+def evaluate(model, questionnaire, viewpoint, messages=None):
     """Return (can_generate, reason). reason is "" when it can be generated."""
+    messages = messages or i18n.load()
     unmet = []
     for clause in viewpoint["required"]:
         ok, _ = _clause_matches(model, clause)
@@ -147,23 +160,24 @@ def evaluate(model, questionnaire, viewpoint):
     if not unmet:
         return True, ""
 
-    parts = [_clause_reason(clause, model, questionnaire) for clause in unmet]
+    parts = [_clause_reason(clause, model, messages) for clause in unmet]
     steps = []
     for clause in unmet:
         step = _step_that_supplies(clause, questionnaire)
         if step is not None and step.title not in steps:
             steps.append(step.title)
-    reason = "%s was not generated: %s." % (viewpoint["name"], " and ".join(parts))
+    reason = messages.t(
+        "selector.not_generated",
+        name=messages.t("viewpoint.%s.name" % viewpoint["id"]),
+        reasons=messages.t("selector.and").join(parts),
+    )
     if steps:
-        reason += " Answer the '%s' step%s to enable it." % (
-            "' and '".join(steps),
-            "" if len(steps) == 1 else "s",
+        reason += messages.t(
+            "selector.answer_step.one" if len(steps) == 1 else "selector.answer_step.many",
+            steps=messages.t("selector.step_join").join(steps),
         )
     elif any(clause["kind"] == "layers" for clause in unmet):
-        reason += (
-            " Add elements in more parts of the architecture to enable it; any "
-            "interview step that is in scope will do."
-        )
+        reason += messages.t("selector.more_layers")
     return False, reason
 
 
@@ -307,8 +321,10 @@ def _pack(groups, limit):
     return pages
 
 
-def split_pages(viewpoint, elements, relationships, limit=MAX_ELEMENTS_PER_PAGE):
+def split_pages(viewpoint, elements, relationships, messages=None, limit=MAX_ELEMENTS_PER_PAGE):
     """One Page when it fits, otherwise a summary page plus detail pages."""
+    messages = messages or i18n.load()
+    viewpoint = registry.localized(viewpoint, messages)
     if len(elements) <= limit:
         return [
             Page(
@@ -340,12 +356,14 @@ def split_pages(viewpoint, elements, relationships, limit=MAX_ELEMENTS_PER_PAGE)
             viewpoint,
             summary_elements,
             summary_relationships,
-            name="%s (summary)" % viewpoint["name"],
-            note=(
-                "This viewpoint holds %d elements, more than the %d that fit on one "
-                "readable page. This page shows the %d most connected of them. The "
-                "full set is split across %d detail pages grouped by %s relationships."
-                % (len(elements), limit, len(summary_elements), len(chunks), dominant)
+            name=messages.t("selector.page.summary_suffix", name=viewpoint["name"]),
+            note=messages.t(
+                "selector.split.summary",
+                total=len(elements),
+                limit=limit,
+                shown=len(summary_elements),
+                parts=len(chunks),
+                relationship=dominant,
             ),
             part=1,
             of=len(chunks) + 1,
@@ -359,11 +377,17 @@ def split_pages(viewpoint, elements, relationships, limit=MAX_ELEMENTS_PER_PAGE)
                 viewpoint,
                 chunk,
                 [r for r in relationships if r.source in chunk_ids and r.target in chunk_ids],
-                name="%s (detail %d of %d)" % (viewpoint["name"], index + 1, len(chunks)),
-                note=(
-                    "Detail page %d of %d for this viewpoint, grouped by %s "
-                    "relationships. See the summary page for the overview."
-                    % (index + 1, len(chunks), dominant)
+                name=messages.t(
+                    "selector.page.detail_suffix",
+                    name=viewpoint["name"],
+                    index=index + 1,
+                    parts=len(chunks),
+                ),
+                note=messages.t(
+                    "selector.split.detail",
+                    index=index + 1,
+                    parts=len(chunks),
+                    relationship=dominant,
                 ),
                 part=index + 2,
                 of=len(chunks) + 1,
@@ -378,33 +402,35 @@ def split_pages(viewpoint, elements, relationships, limit=MAX_ELEMENTS_PER_PAGE)
 # --------------------------------------------------------------------------
 
 
-def select(model, questionnaire, limit=MAX_ELEMENTS_PER_PAGE):
+def select(model, questionnaire, messages=None, limit=MAX_ELEMENTS_PER_PAGE):
     """Return (pages, generated_ids, skipped) for the whole model."""
+    messages = messages or i18n.load()
     pages = []
     generated = []
     skipped = []
+    relationship_step = questionnaire.step("relationships").title
 
     for viewpoint in registry.all_viewpoints():
-        can_generate, reason = evaluate(model, questionnaire, viewpoint)
+        name = messages.t("viewpoint.%s.name" % viewpoint["id"])
+        can_generate, reason = evaluate(model, questionnaire, viewpoint, messages)
         if not can_generate:
-            skipped.append({"viewpoint": viewpoint["id"], "name": viewpoint["name"], "reason": reason})
+            skipped.append({"viewpoint": viewpoint["id"], "name": name, "reason": reason})
             continue
         elements, relationships = build_content(model, viewpoint)
         if not elements:
             skipped.append(
                 {
                     "viewpoint": viewpoint["id"],
-                    "name": viewpoint["name"],
-                    "reason": (
-                        "%s was not generated: its requirements are met but no element "
-                        "belongs on the page after filtering. This usually means the "
-                        "elements exist but nothing connects them yet. Answer the "
-                        "'How it connects' step to enable it." % viewpoint["name"]
+                    "name": name,
+                    "reason": messages.t(
+                        "selector.no_elements", name=name, step=relationship_step
                     ),
                 }
             )
             continue
-        pages.extend(split_pages(viewpoint, elements, relationships, limit=limit))
+        pages.extend(
+            split_pages(viewpoint, elements, relationships, messages, limit=limit)
+        )
         generated.append(viewpoint["id"])
 
     return pages, generated, skipped

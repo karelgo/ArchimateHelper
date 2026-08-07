@@ -28,6 +28,19 @@ MODEL_PATH = os.path.join(FIXTURES, "sample_model.json")
 DRAWIO_PATH = os.path.join(FIXTURES, "golden.drawio")
 SUMMARY_PATH = os.path.join(FIXTURES, "golden.md")
 
+# The Dutch build gets its own golden pair. The model is the same document -
+# session data holds no prose - so any difference between the two files is
+# purely the locale, which is exactly what the test is there to pin.
+LOCALES = ("en", "nl")
+
+
+def drawio_path(locale):
+    return DRAWIO_PATH if locale == "en" else os.path.join(FIXTURES, "golden.%s.drawio" % locale)
+
+
+def summary_path(locale):
+    return SUMMARY_PATH if locale == "en" else os.path.join(FIXTURES, "golden.%s.md" % locale)
+
 
 class _Counter(object):
     """Deterministic replacement for the uuid4 suffix used in element ids."""
@@ -40,7 +53,7 @@ class _Counter(object):
         return "%08x" % self.value
 
 
-def build_model():
+def build_model(locale="en"):
     import json
 
     from app.config import LocalConfig
@@ -54,8 +67,9 @@ def build_model():
         config = LocalConfig(
             storage_root=os.path.join(REPO_ROOT, "data", "sessions"),
             clock=lambda: FROZEN_INSTANT,
+            locale=locale,
         )
-        questionnaire = questionnaire_module.load()
+        questionnaire = questionnaire_module.load(locale)
         model = schema.ProjectModel.create(FIXED_SESSION_ID, config.now_iso())
         sample_project.apply_to(model, questionnaire, config)
     finally:
@@ -68,8 +82,9 @@ def build_outputs(model, questionnaire, config):
     from app.viewpoints import selector
 
     generated_at = config.now_iso()
-    pages, generated, skipped = selector.select(model, questionnaire)
-    xml = drawio.build_drawio(pages, model, config, generated_at)
+    intake_step = questionnaire.step("intake").title
+    pages, generated, skipped = selector.select(model, questionnaire, config.messages)
+    xml = drawio.build_drawio(pages, model, config, generated_at, intake_step)
     summary = summaries.build_summary(
         pages, skipped, model, questionnaire, config, generated_at
     )
@@ -99,25 +114,32 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    model, questionnaire, config = build_model()
-    # Serialised before exporting: `generated` records the result of an export,
-    # not of the interview, and the fixture is the interview's output.
-    document = json.dumps(model.as_dict(), indent=2, ensure_ascii=False) + "\n"
-    xml, summary = build_outputs(model, questionnaire, config)
+    outputs = []
+    document = None
+    for locale in LOCALES:
+        model, questionnaire, config = build_model(locale)
+        if locale == "en":
+            # Serialised before exporting: `generated` records the result of an
+            # export, not of the interview, and the fixture is the interview's
+            # output. The Dutch run produces the same document.
+            document = json.dumps(model.as_dict(), indent=2, ensure_ascii=False) + "\n"
+        xml, summary = build_outputs(model, questionnaire, config)
+        outputs.append((locale, xml, summary))
 
     if not args.write:
         print("Dry run. Nothing written. Pass --write to regenerate:")
         print("  %-28s %7d bytes" % ("sample_model.json", len(document)))
-        print("  %-28s %7d bytes" % ("golden.drawio", len(xml)))
-        print("  %-28s %7d bytes" % ("golden.md", len(summary)))
+        for locale, xml, summary in outputs:
+            print("  %-28s %7d bytes" % (os.path.basename(drawio_path(locale)), len(xml)))
+            print("  %-28s %7d bytes" % (os.path.basename(summary_path(locale)), len(summary)))
         return 0
 
     os.makedirs(FIXTURES, exist_ok=True)
-    for path, text in (
-        (MODEL_PATH, document),
-        (DRAWIO_PATH, xml),
-        (SUMMARY_PATH, summary),
-    ):
+    files = [(MODEL_PATH, document)]
+    for locale, xml, summary in outputs:
+        files.append((drawio_path(locale), xml))
+        files.append((summary_path(locale), summary))
+    for path, text in files:
         write(path, text)
         print("wrote %s (%d bytes)" % (os.path.relpath(path, REPO_ROOT), len(text)))
     return 0

@@ -16,6 +16,10 @@ tick — it is off by default, it only ever proposes text, and anything you acce
 is marked as suggested until you confirm it. See
 [Optional model assist](#optional-model-assist).
 
+Available in **English and Dutch** from one code path: the locale picks a
+message catalogue and a question bank, and a session document holds no prose
+from either language, so a session started in Dutch opens in English unchanged.
+
 The same code runs locally and as a Dataiku DSS Standard web app.
 
 ---
@@ -28,7 +32,11 @@ python3 -m venv .venv
 .venv/bin/python run_local.py
 ```
 
-Then open <http://127.0.0.1:5000>.
+Then open <http://127.0.0.1:5000>. For Dutch:
+
+```bash
+ARCHIMATE_LOCALE=nl .venv/bin/python run_local.py
+```
 
 Sessions are JSON files under `./data/sessions`. They survive a browser refresh
 and a server restart, and can be resumed from their id or re-imported from an
@@ -87,6 +95,30 @@ Questions are asked in plain language with the ArchiMate type as a hint
 underneath, and each carries a "why is this asked?" explaining what it will be
 used for.
 
+## Languages
+
+English and Dutch, chosen with `ARCHIMATE_LOCALE`. The split is deliberate about
+what does and does not get translated:
+
+- **Translated:** every question, hint and "why", every viewpoint name and
+  description, the diagram title block, scope line, legend and notes, the whole
+  Markdown summary, the interface, and every error message a person can trigger.
+- **Not translated:** ArchiMate element type keys (`ApplicationComponent`) and
+  relationship type names (`serving`). They are identifiers — they go in the
+  session document and in the `.drawio` attributes, and translating them would
+  make a session non-portable between locales. The «guillemet» type tag on each
+  diagram box therefore stays canonical in both languages, which is also what a
+  Dutch architect expects to see; the Dutch label appears in the tooltip and
+  throughout the interface instead.
+- **Not translated:** developer-facing diagnostics (validator failures naming a
+  cell, configuration errors at startup). Those are read while operating the
+  thing, and translating them makes support harder.
+
+`tests/test_i18n.py` enforces the structural guarantees: the two catalogues carry
+exactly the same keys, the two question banks carry exactly the same questions
+with the same ids and element types, and the same answers produce an identical
+session document in either language.
+
 ## Viewpoints
 
 Seventeen, each generated only when it has enough input:
@@ -137,7 +169,8 @@ app/
   storage/                  SessionStore interface; filesystem, managed-folder
                             and project-variables adapters
   model/                    dataclasses, element catalogue, legality, validation
-  interview/                questions.json, its validator, and the engine
+  i18n/                     en.json and nl.json message catalogues
+  interview/                questions.en.json, questions.nl.json, engine
   viewpoints/               registry, selector, the two layout algorithms
   export/                   mxfile writer, styles, self-check, summaries
   llm/                      the model-assist seam; no-op by default, Foundry impl
@@ -169,6 +202,7 @@ Every field is overridable by an environment variable prefixed `ARCHIMATE_`.
 
 | Field | Env var | Local default | Dataiku default |
 |---|---|---|---|
+| `locale` | `ARCHIMATE_LOCALE` | `en` | `en` |
 | `storage_backend` | `ARCHIMATE_STORAGE_BACKEND` | `local` | `dataiku_folder` |
 | `variables_key` | `ARCHIMATE_VARIABLES_KEY` | n/a | `archimate_sessions` |
 | `max_variables_bytes` | `ARCHIMATE_MAX_VARIABLES_BYTES` | n/a | 2097152 |
@@ -227,12 +261,14 @@ are a fallback for local use and scripting.
 .venv/bin/python -m pytest
 ```
 
-232 tests covering: questionnaire integrity, the legality table against every
+255 tests covering: questionnaire integrity, the legality table against every
 pair the questionnaire can produce, model round trip, all seven export checks
 each with a fixture that proves the check fires, golden-file byte stability,
 empty and sparse inputs, dual-mode registration without `dataiku` present,
 path safety, concurrent autosaves, the front-end tab-file contract, and the
-model assist (with an injected transport — no test opens a socket).
+model assist (with an injected transport — no test opens a socket), and the
+two locales (catalogue parity, bank parity, and byte-stable golden files for
+each language).
 
 ### Golden files
 

@@ -1,0 +1,1135 @@
+{
+  "schema_version": "1.0",
+  "steps": [
+    {
+      "id": "intake",
+      "index": 0,
+      "title": "Jouw project",
+      "layer": null,
+      "blurb": "Een paar vragen over wat je doet en waarom. Alles hierna bouwt voort op deze antwoorden.",
+      "questions": [
+        {
+          "id": "project_name",
+          "type": "text",
+          "prompt": "Hoe heet dit project?",
+          "hint": "De naam die mensen in je organisatie herkennen.",
+          "why": "Deze komt in het titelblok van elke plaat en bovenaan de samenvatting.",
+          "required": true,
+          "maps_to": {
+            "field": "project.name"
+          },
+          "placeholder": "Vernieuwing schadeplatform"
+        },
+        {
+          "id": "project_purpose",
+          "type": "textarea",
+          "prompt": "Waar is dit project voor, in één zin?",
+          "hint": "Gewone taal, geen jargon. Eén zin is genoeg.",
+          "why": "Wordt gebruikt als doelregel in de samenvatting en op de scoperegel van elke plaat.",
+          "required": true,
+          "maps_to": {
+            "field": "project.purpose"
+          },
+          "placeholder": "Vervang de mainframe-schadeafhandeling door een ondersteund platform voordat de ondersteuning stopt."
+        },
+        {
+          "id": "project_decision",
+          "type": "textarea",
+          "prompt": "Welke beslissing moet deze architectuur ondersteunen?",
+          "hint": "Als niemand iets hoeft te beslissen, hebben de platen geen taak.",
+          "why": "Bepaalt welke gezichtspunten ertoe doen. Wordt in de samenvatting geciteerd zodat reviewers weten waarover ze oordelen.",
+          "required": false,
+          "maps_to": {
+            "field": "project.decision"
+          },
+          "placeholder": "Of we een pakket kopen of het bestaande systeem uitbreiden."
+        },
+        {
+          "id": "project_audience",
+          "type": "multi_select",
+          "prompt": "Wie gaat deze platen lezen?",
+          "hint": "Kies iedereen die het resultaat moet begrijpen of goedkeuren.",
+          "why": "Elk gezichtspunt noemt zijn beoogde publiek; zo vertelt de samenvatting welke plaat voor wie is.",
+          "required": false,
+          "maps_to": {
+            "field": "project.audience"
+          },
+          "options": [
+            {
+              "value": "executive sponsor",
+              "label": "opdrachtgever"
+            },
+            {
+              "value": "business owner",
+              "label": "business owner"
+            },
+            {
+              "value": "product owner",
+              "label": "product owner"
+            },
+            {
+              "value": "enterprise architect",
+              "label": "enterprise-architect"
+            },
+            {
+              "value": "solution architect",
+              "label": "solution-architect"
+            },
+            {
+              "value": "application architect",
+              "label": "applicatiearchitect"
+            },
+            {
+              "value": "infrastructure engineer",
+              "label": "infrastructuurengineer"
+            },
+            {
+              "value": "security officer",
+              "label": "security officer"
+            },
+            {
+              "value": "data protection officer",
+              "label": "functionaris gegevensbescherming"
+            },
+            {
+              "value": "delivery manager",
+              "label": "deliverymanager"
+            },
+            {
+              "value": "supplier",
+              "label": "leverancier"
+            }
+          ]
+        },
+        {
+          "id": "project_scope_in",
+          "type": "textarea",
+          "prompt": "Wat valt binnen de scope van dit project?",
+          "hint": "Noem de systemen, processen of afdelingen die je daadwerkelijk verandert.",
+          "why": "Staat op de scoperegel van elke plaat, zodat er later geen discussie over grenzen ontstaat.",
+          "required": false,
+          "maps_to": {
+            "field": "project.scope_in"
+          }
+        },
+        {
+          "id": "project_scope_out",
+          "type": "textarea",
+          "prompt": "Wat valt er nadrukkelijk buiten?",
+          "hint": "De dingen waarvan mensen aannemen dat ze erbij horen, tenzij je het anders zegt.",
+          "why": "Staat ook op de scoperegel. Zeggen wat je niet doet voorkomt de meeste reviewopmerkingen.",
+          "required": false,
+          "maps_to": {
+            "field": "project.scope_out"
+          }
+        },
+        {
+          "id": "project_horizon",
+          "type": "single_select",
+          "prompt": "Over welke tijdshorizon gaat dit?",
+          "hint": "Ongeveer wanneer de beschreven situatie waar moet zijn.",
+          "why": "Staat in de kop van de samenvatting, zodat een lezer weet of hij naar vandaag of naar de toekomst kijkt.",
+          "required": false,
+          "maps_to": {
+            "field": "project.horizon"
+          },
+          "options": [
+            {
+              "value": "now (0-6 months)",
+              "label": "nu (0-6 maanden)"
+            },
+            {
+              "value": "next (6-18 months)",
+              "label": "daarna (6-18 maanden)"
+            },
+            {
+              "value": "later (18 months or more)",
+              "label": "later (18 maanden of meer)"
+            },
+            {
+              "value": "mixed: current and future state together",
+              "label": "gemengd: huidige en toekomstige situatie samen"
+            },
+            {
+              "value": "not decided yet",
+              "label": "nog niet besloten"
+            }
+          ]
+        },
+        {
+          "id": "layers_in_scope",
+          "type": "multi_select",
+          "prompt": "Welke delen van de architectuur wil je beschrijven?",
+          "hint": "Vink af wat je niets te melden hebt. Overgeslagen delen worden helemaal weggelaten in plaats van leeg getoond.",
+          "why": "Elk deel dat je uitvinkt wordt volledig overgeslagen, en de gezichtspunten die het nodig hebben worden met reden gemeld als niet gegenereerd.",
+          "required": false,
+          "maps_to": {
+            "field": "layers_in_scope"
+          },
+          "options": [
+            {
+              "value": "motivation",
+              "label": "Waarom: belanghebbenden, drijfveren, doelen, eisen"
+            },
+            {
+              "value": "strategy",
+              "label": "Wat we kunnen: capabilities, resources, waardestromen"
+            },
+            {
+              "value": "business",
+              "label": "Hoe het werk gaat: mensen, processen, diensten"
+            },
+            {
+              "value": "application",
+              "label": "Applicaties: systemen, diensten, interfaces, gegevens"
+            },
+            {
+              "value": "technology",
+              "label": "Technologie: servers, software, netwerken, bestanden"
+            },
+            {
+              "value": "implementation",
+              "label": "Hoe we er komen: werkpakketten, producten, mijlpalen"
+            }
+          ],
+          "default": [
+            "motivation",
+            "strategy",
+            "business",
+            "application",
+            "technology",
+            "implementation"
+          ]
+        },
+        {
+          "id": "project_assumptions",
+          "type": "item_list",
+          "prompt": "Wat neem je aan zonder dat het bevestigd is?",
+          "hint": "Alles wat je van horen zeggen hebt, of gelooft maar niet hebt gecontroleerd.",
+          "why": "Wordt verzameld in een aannameregister in de samenvatting en als notitie op de platen getoond.",
+          "required": false,
+          "maps_to": {
+            "collection": "assumptions"
+          },
+          "fields": [
+            "name",
+            "owner",
+            "description"
+          ],
+          "field_labels": {
+            "name": "De aanname",
+            "owner": "Wie kan het bevestigen?",
+            "description": "Hoe en wanneer wordt het geverifieerd?"
+          },
+          "add_label": "Aanname toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "motivation",
+      "index": 1,
+      "title": "Waarom",
+      "layer": "motivation",
+      "blurb": "Wie het aangaat, wat de verandering aanjaagt, en wat waar moet zijn als je klaar bent.",
+      "questions": [
+        {
+          "id": "mot_stakeholders",
+          "type": "item_list",
+          "prompt": "Welke mensen of groepen hebben belang bij de uitkomst van dit project?",
+          "hint": "Dit worden Stakeholders in de motivatielaag.",
+          "why": "Nodig voor het gezichtspunt Belanghebbenden, en elk gezichtspunt noemt voor wie het bedoeld is.",
+          "element_type": "Stakeholder",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Belanghebbende toevoegen"
+        },
+        {
+          "id": "mot_drivers",
+          "type": "item_list",
+          "prompt": "Wat jaagt deze verandering aan? Noem de druk, risico's of verplichtingen.",
+          "hint": "Dit worden Drivers in de motivatielaag.",
+          "why": "Drijfveren staan bovenaan de keten die verklaart waarom elk later element bestaat.",
+          "element_type": "Driver",
+          "fields": [
+            "name",
+            "description",
+            "criticality"
+          ],
+          "add_label": "Drijfveer toevoegen"
+        },
+        {
+          "id": "mot_assessments",
+          "type": "item_list",
+          "prompt": "Wat heb je al vastgesteld over die druk?",
+          "hint": "Dit worden Assessments: bevindingen, analyses of conclusies over een drijfveer.",
+          "why": "Analyses laten de redenering zien tussen druk en doel, en dat is meestal het eerste waar een reviewer naar vraagt.",
+          "element_type": "Assessment",
+          "depends_on": "mot_drivers",
+          "fields": [
+            "name",
+            "description"
+          ],
+          "add_label": "Analyse toevoegen"
+        },
+        {
+          "id": "mot_goals",
+          "type": "item_list",
+          "prompt": "Hoe ziet succes eruit?",
+          "hint": "Dit worden Goals in de motivatielaag.",
+          "why": "Doelen dragen het gezichtspunt Doelrealisatie en geven eisen iets om naar te wijzen.",
+          "element_type": "Goal",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Doel toevoegen"
+        },
+        {
+          "id": "mot_outcomes",
+          "type": "item_list",
+          "prompt": "Welke concrete, meetbare resultaten laten zien dat die doelen zijn gehaald?",
+          "hint": "Dit worden Outcomes. Een doel is een intentie, een resultaat is iets dat je kunt tellen.",
+          "why": "Op resultaten word je afgerekend, dus ze staan naast de doelen die ze realiseren.",
+          "element_type": "Outcome",
+          "depends_on": "mot_goals",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Resultaat toevoegen"
+        },
+        {
+          "id": "mot_principles",
+          "type": "item_list",
+          "prompt": "Welke vuistregels moet elke oplossing hier respecteren?",
+          "hint": "Dit worden Principles: algemene regels die verder gaan dan dit project.",
+          "why": "Principes zijn waar een reviewer het ontwerp aan toetst, dus eisen worden getekend als realisatie ervan.",
+          "element_type": "Principle",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Principe toevoegen"
+        },
+        {
+          "id": "mot_requirements",
+          "type": "item_list",
+          "prompt": "Wat moet de oplossing daadwerkelijk doen of bieden?",
+          "hint": "Dit worden Requirements in de motivatielaag.",
+          "why": "Het gezichtspunt Eisrealisatie koppelt elke eis aan wat eraan voldoet, en legt zo bloot welke eisen nergens worden ingevuld.",
+          "element_type": "Requirement",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
+          "add_label": "Eis toevoegen"
+        },
+        {
+          "id": "mot_constraints",
+          "type": "item_list",
+          "prompt": "Wat beperkt je vrijheid? Budget, deadline, voorgeschreven technologie, wetgeving.",
+          "hint": "Dit worden Constraints: eisen die je niet zelf hebt gekozen.",
+          "why": "Randvoorwaarden verklaren ontwerpkeuzes die voor een reviewer anders willekeurig lijken.",
+          "element_type": "Constraint",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Randvoorwaarde toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "strategy",
+      "index": 2,
+      "title": "Wat we kunnen",
+      "layer": "strategy",
+      "blurb": "De vermogens en middelen die de organisatie heeft, boven het niveau van één proces of systeem.",
+      "questions": [
+        {
+          "id": "str_capabilities",
+          "type": "item_list",
+          "prompt": "Welke vermogens heeft de organisatie nodig om hier te slagen?",
+          "hint": "Dit worden Capabilities. Een vermogen, geen afdeling en geen systeem.",
+          "why": "Twee of meer capabilities leveren een Capability-overzicht op, meestal de eerste plaat die een bestuurder leest.",
+          "element_type": "Capability",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
+          "add_label": "Capability toevoegen"
+        },
+        {
+          "id": "str_resources",
+          "type": "item_list",
+          "prompt": "Op welke middelen steun je om die vermogens te leveren?",
+          "hint": "Dit worden Resources: mensen, geld, kennis, apparatuur, licenties.",
+          "why": "Resources worden getekend als datgene wat een capability mogelijk maakt.",
+          "element_type": "Resource",
+          "depends_on": "str_capabilities",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "cost_build",
+            "cost_run"
+          ],
+          "add_label": "Resource toevoegen"
+        },
+        {
+          "id": "str_value_streams",
+          "type": "item_list",
+          "prompt": "Wat zijn de stappen om waarde aan een klant te leveren, van begin tot eind?",
+          "hint": "Dit worden stappen in een Value Stream. Voeg ze op volgorde toe.",
+          "why": "Twee of meer stappen leveren het gezichtspunt Waardestroom op, van links naar rechts getekend in de volgorde die je invoert.",
+          "element_type": "ValueStream",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Stap toevoegen",
+          "ordered": true
+        },
+        {
+          "id": "str_courses",
+          "type": "item_list",
+          "prompt": "Tussen welke aanpakken of opties kies je?",
+          "hint": "Dit worden Courses of Action.",
+          "why": "Vastgelegd zodat de samenvatting kan melden welke opties op tafel lagen toen de beslissing viel.",
+          "element_type": "CourseOfAction",
+          "fields": [
+            "name",
+            "description"
+          ],
+          "add_label": "Handelwijze toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "index": 3,
+      "title": "Hoe het werk gaat",
+      "layer": "business",
+      "blurb": "De mensen, het werk dat ze doen, en wat de organisatie de buitenwereld biedt.",
+      "questions": [
+        {
+          "id": "bus_actors",
+          "type": "item_list",
+          "prompt": "Welke teams, afdelingen of organisaties zijn bij het werk betrokken?",
+          "hint": "Dit worden Business Actors.",
+          "why": "Actoren worden naast de processen getekend die ze uitvoeren, zodat zichtbaar wordt waar overdrachten zitten.",
+          "element_type": "BusinessActor",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Actor toevoegen"
+        },
+        {
+          "id": "bus_roles",
+          "type": "item_list",
+          "prompt": "Welke benoemde rollen vervullen mensen in dit werk?",
+          "hint": "Dit worden Business Roles. Een rol is een taak die iemand vervult, niet de persoon of het team.",
+          "why": "Met rollen laat je zien wie wat doet zonder personen te noemen, zodat de plaat na een reorganisatie nog klopt.",
+          "element_type": "BusinessRole",
+          "fields": [
+            "name",
+            "description"
+          ],
+          "add_label": "Rol toevoegen"
+        },
+        {
+          "id": "bus_processes",
+          "type": "item_list",
+          "prompt": "Welke stukken werk lopen van begin tot eind?",
+          "hint": "Dit worden Business Processes. Voeg ze toe in de volgorde waarin ze lopen.",
+          "why": "Bedrijfsprocessen zijn wat applicaties ondersteunen, dus het gezichtspunt Applicatiegebruik heeft er minstens één nodig.",
+          "element_type": "BusinessProcess",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "status",
+            "criticality"
+          ],
+          "add_label": "Proces toevoegen",
+          "ordered": true
+        },
+        {
+          "id": "bus_services",
+          "type": "item_list",
+          "prompt": "Wat biedt de organisatie aan klanten of aan andere afdelingen?",
+          "hint": "Dit worden Business Services: waar een buitenstaander om kan vragen.",
+          "why": "Bedrijfsdiensten verbinden producten met processen en vormen de ruggengraat van het gezichtspunt Product.",
+          "element_type": "BusinessService",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
+          "add_label": "Dienst toevoegen"
+        },
+        {
+          "id": "bus_objects",
+          "type": "item_list",
+          "prompt": "Met welke informatie werkt het bedrijf?",
+          "hint": "Dit worden Business Objects: een schade, een polis, een klantdossier.",
+          "why": "Bedrijfsobjecten en data-objecten leveren samen het gezichtspunt Informatiestructuur op.",
+          "element_type": "BusinessObject",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "criticality"
+          ],
+          "add_label": "Bedrijfsobject toevoegen"
+        },
+        {
+          "id": "bus_products",
+          "type": "item_list",
+          "prompt": "Welke producten verkoopt of levert de organisatie?",
+          "hint": "Dit worden Products: een bundel diensten met voorwaarden eromheen.",
+          "why": "Een product plus een bedrijfsdienst levert het gezichtspunt Product op.",
+          "element_type": "Product",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Product toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "index": 4,
+      "title": "Applicaties",
+      "layer": "application",
+      "blurb": "De systemen, de diensten die ze leveren en de gegevens die ze bewaren.",
+      "questions": [
+        {
+          "id": "app_components",
+          "type": "item_list",
+          "prompt": "Welke systemen of applicaties zijn hierbij betrokken?",
+          "hint": "Dit worden Application Components. Neem ook de systemen mee die je vervangt.",
+          "why": "Bijna elk applicatiegezichtspunt heeft deze nodig, en de status die je hier zet bepaalt de kleur van de rand.",
+          "element_type": "ApplicationComponent",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "criticality",
+            "cost_build",
+            "cost_run"
+          ],
+          "add_label": "Applicatie toevoegen"
+        },
+        {
+          "id": "app_services",
+          "type": "item_list",
+          "prompt": "Wat biedt elk van die systemen aan gebruikers of aan andere systemen?",
+          "hint": "Dit worden Application Services: het nuttige ding, niet de techniek.",
+          "why": "Applicatiediensten zijn wat bedrijfsprocessen afnemen, dus ze dragen het gezichtspunt Applicatiegebruik.",
+          "element_type": "ApplicationService",
+          "depends_on": "app_components",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
+          "add_label": "Applicatiedienst toevoegen"
+        },
+        {
+          "id": "app_interfaces",
+          "type": "item_list",
+          "prompt": "Via welke interfaces of API's zijn die systemen bereikbaar?",
+          "hint": "Dit worden Application Interfaces.",
+          "why": "Interfaces zijn wat het gezichtspunt Samenwerking applicaties tussen systemen tekent.",
+          "element_type": "ApplicationInterface",
+          "depends_on": "app_components",
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
+          "add_label": "Interface toevoegen"
+        },
+        {
+          "id": "app_data_objects",
+          "type": "item_list",
+          "prompt": "Welke gegevens bewaren of wisselen die systemen uit?",
+          "hint": "Dit worden Data Objects.",
+          "why": "Data-objecten komen terug in het gezichtspunt Informatiestructuur en in de toegangsrelaties op de gebruiksplaten.",
+          "element_type": "DataObject",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "criticality"
+          ],
+          "add_label": "Data-object toevoegen"
+        },
+        {
+          "id": "app_collaborations",
+          "type": "item_list",
+          "prompt": "Werken sommige van die systemen alleen als geheel? Benoem die set.",
+          "hint": "Dit worden Application Collaborations.",
+          "why": "Met een samenwerking laat je een groep systemen als één geheel zien zonder te doen alsof het één applicatie is.",
+          "element_type": "ApplicationCollaboration",
+          "depends_on": "app_components",
+          "fields": [
+            "name",
+            "description"
+          ],
+          "add_label": "Samenwerking toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "index": 5,
+      "title": "Technologie",
+      "layer": "technology",
+      "blurb": "Waar de applicaties op draaien, en wat er tussen ze door gaat.",
+      "questions": [
+        {
+          "id": "tech_nodes",
+          "type": "item_list",
+          "prompt": "Waar draaien die applicaties op?",
+          "hint": "Dit worden Nodes: servers, clusters, cloudplatformen, managed services.",
+          "why": "Een node plus een applicatiecomponent levert het gezichtspunt Deployment op.",
+          "element_type": "Node",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner",
+            "cost_run"
+          ],
+          "add_label": "Node toevoegen"
+        },
+        {
+          "id": "tech_system_software",
+          "type": "item_list",
+          "prompt": "Welke besturingssystemen, databases of middleware zijn hierbij betrokken?",
+          "hint": "Dit wordt System Software.",
+          "why": "Wordt getoond binnen de node die het draagt, en daar landen de vragen over versies en ondersteuning.",
+          "element_type": "SystemSoftware",
+          "depends_on": "tech_nodes",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
+          "add_label": "Systeemsoftware toevoegen"
+        },
+        {
+          "id": "tech_devices",
+          "type": "item_list",
+          "prompt": "Is er fysieke hardware die er hier toe doet?",
+          "hint": "Dit worden Devices: laptops, scanners, machines op een productievloer.",
+          "why": "Apparaten worden getekend als onderdeel van de node waar ze bij horen. In ArchiMate 3.2 is een device geen soort node meer, dus die relatie wordt expliciet gelegd.",
+          "element_type": "Device",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
+          "add_label": "Apparaat toevoegen"
+        },
+        {
+          "id": "tech_services",
+          "type": "item_list",
+          "prompt": "Wat levert het platform aan de applicaties?",
+          "hint": "Dit worden Technology Services: opslag, messaging, authenticatie.",
+          "why": "Technologiediensten zijn wat applicatiecomponenten afnemen.",
+          "element_type": "TechnologyService",
+          "fields": [
+            "name",
+            "description",
+            "status",
+            "owner"
+          ],
+          "add_label": "Technologiedienst toevoegen"
+        },
+        {
+          "id": "tech_artifacts",
+          "type": "item_list",
+          "prompt": "Welke bestanden, pakketten of deployables zijn hierbij betrokken?",
+          "hint": "Dit worden Artifacts: een containerimage, een databasebestand, een deploymentpakket.",
+          "why": "Artefacten zijn wat er daadwerkelijk op een node staat, en op dat niveau wordt over deployment gediscussieerd.",
+          "element_type": "Artifact",
+          "depends_on": "tech_nodes",
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
+          "add_label": "Artefact toevoegen"
+        },
+        {
+          "id": "tech_networks",
+          "type": "item_list",
+          "prompt": "Welke netwerken of verbindingen doen er hier toe?",
+          "hint": "Dit worden Communication Networks. Gebruik één regel per netwerksegment of pad.",
+          "why": "Netwerken zijn wat het gezichtspunt Technologie tussen nodes tekent, en waar de meeste securityvragen beginnen.",
+          "element_type": "CommunicationNetwork",
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
+          "add_label": "Netwerk toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "implementation",
+      "index": 6,
+      "title": "Hoe we er komen",
+      "layer": "implementation",
+      "blurb": "Het werk, wat het oplevert, en de stabiele toestanden die je onderweg passeert.",
+      "questions": [
+        {
+          "id": "impl_work_packages",
+          "type": "item_list",
+          "prompt": "Welke stukken werk leveren deze verandering op?",
+          "hint": "Dit worden Work Packages: een project, een fase, een werkstroom.",
+          "why": "Werkpakketten dragen het gezichtspunt Implementatie en migratie.",
+          "element_type": "WorkPackage",
+          "fields": [
+            "name",
+            "description",
+            "owner",
+            "cost_build"
+          ],
+          "add_label": "Werkpakket toevoegen",
+          "ordered": true
+        },
+        {
+          "id": "impl_deliverables",
+          "type": "item_list",
+          "prompt": "Wat draagt elk stuk werk over als het klaar is?",
+          "hint": "Dit worden Deliverables: iets dat je kunt aanwijzen en accepteren.",
+          "why": "Op te leveren producten zijn wat een stuurgroep aftekent, en ze verbinden het werk met de plateaus.",
+          "element_type": "Deliverable",
+          "depends_on": "impl_work_packages",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "add_label": "Op te leveren product toevoegen"
+        },
+        {
+          "id": "impl_plateaus",
+          "type": "item_list",
+          "prompt": "Welke stabiele toestanden passeer je? Voeg ze op volgorde toe.",
+          "hint": "Dit worden Plateaus: bijvoorbeeld 'vandaag', 'na fase 1', 'doeltoestand'.",
+          "why": "Twee of meer plateaus leveren het gezichtspunt Migratie op, van links naar rechts getekend.",
+          "element_type": "Plateau",
+          "fields": [
+            "name",
+            "description",
+            "owner"
+          ],
+          "field_labels": {
+            "description": "Wat is er op dit punt waar?"
+          },
+          "add_label": "Plateau toevoegen",
+          "ordered": true
+        },
+        {
+          "id": "impl_gaps",
+          "type": "item_list",
+          "prompt": "Wat ontbreekt er tussen waar je nu staat en waar je wilt zijn?",
+          "hint": "Dit worden Gaps.",
+          "why": "Hiaten worden op de migratieplaat getoond als de reden dat een plateau überhaupt nodig is.",
+          "element_type": "Gap",
+          "depends_on": "impl_plateaus",
+          "fields": [
+            "name",
+            "description",
+            "criticality"
+          ],
+          "add_label": "Hiaat toevoegen"
+        }
+      ]
+    },
+    {
+      "id": "relationships",
+      "index": 7,
+      "title": "Hoe het samenhangt",
+      "layer": null,
+      "blurb": "Verbind nu wat je al hebt benoemd. Elk raster biedt alleen verbindingen die in ArchiMate zijn toegestaan, dus je kunt niets tekenen dat een reviewer afkeurt.",
+      "questions": [
+        {
+          "id": "rel_actor_performs_process",
+          "type": "relationship_grid",
+          "prompt": "Wie voert welk stuk werk uit?",
+          "hint": "Getekend als een assignment van een actor of rol naar een bedrijfsproces.",
+          "why": "Zonder dit toont een procesplaat werk dat door niemand wordt gedaan.",
+          "source_types": [
+            "BusinessActor",
+            "BusinessRole"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessService"
+          ],
+          "default_relationship": "assignment"
+        },
+        {
+          "id": "rel_process_sequence",
+          "type": "relationship_grid",
+          "prompt": "Wat activeert wat, en in welke volgorde?",
+          "hint": "Getekend als een triggering-relatie tussen twee stukken bedrijfsgedrag.",
+          "why": "Maakt van een lijst processen een volgorde, en dat is wat het gezichtspunt Samenwerking bedrijfsprocessen toont.",
+          "source_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessEvent"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessEvent"
+          ],
+          "default_relationship": "triggering"
+        },
+        {
+          "id": "rel_service_serves_process",
+          "type": "relationship_grid",
+          "prompt": "Welke bedrijfsdienst wordt door welk proces of welke rol gebruikt?",
+          "hint": "Getekend als een serving-relatie.",
+          "why": "Verbindt wat je aanbiedt met het werk dat het afneemt, wat het gezichtspunt Product nodig heeft.",
+          "source_types": [
+            "BusinessService"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessActor",
+            "BusinessRole"
+          ],
+          "default_relationship": "serving"
+        },
+        {
+          "id": "rel_product_bundles",
+          "type": "relationship_grid",
+          "prompt": "Welke diensten en voorwaarden vormen samen elk product?",
+          "hint": "Getekend als een aggregation van het product naar wat het bundelt.",
+          "why": "Een product is een bundel. Laten zien wat erin zit is precies waar het gezichtspunt Product voor is.",
+          "source_types": [
+            "Product"
+          ],
+          "target_types": [
+            "BusinessService",
+            "Contract",
+            "ApplicationService"
+          ],
+          "default_relationship": "aggregation"
+        },
+        {
+          "id": "rel_app_supports_process",
+          "type": "relationship_grid",
+          "prompt": "Welke applicatie ondersteunt welk stuk bedrijfswerk?",
+          "hint": "Getekend als een serving-relatie van de applicatie naar het proces.",
+          "why": "Dit is de volledige inhoud van het gezichtspunt Applicatiegebruik.",
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService"
+          ],
+          "target_types": [
+            "BusinessProcess",
+            "BusinessFunction",
+            "BusinessService"
+          ],
+          "default_relationship": "serving"
+        },
+        {
+          "id": "rel_app_to_app",
+          "type": "relationship_grid",
+          "prompt": "Welke applicatie is afhankelijk van welke andere applicatie?",
+          "hint": "Getekend als een serving-relatie tussen twee applicaties.",
+          "why": "Twee applicaties plus één verbinding ertussen leveren het gezichtspunt Samenwerking applicaties op.",
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "ApplicationInterface"
+          ],
+          "target_types": [
+            "ApplicationComponent"
+          ],
+          "default_relationship": "serving"
+        },
+        {
+          "id": "rel_app_accesses_data",
+          "type": "relationship_grid",
+          "prompt": "Welke applicatie leest of schrijft welke gegevens?",
+          "hint": "Getekend als een access-relatie. Geef aan of het lezen, schrijven of beide is.",
+          "why": "Toegangsrelaties zijn waar een privacyreviewer als eerste naar kijkt.",
+          "source_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "ApplicationFunction",
+            "ApplicationProcess",
+            "BusinessProcess"
+          ],
+          "target_types": [
+            "DataObject",
+            "BusinessObject"
+          ],
+          "default_relationship": "access",
+          "access_modes": true
+        },
+        {
+          "id": "rel_node_hosts_app",
+          "type": "relationship_grid",
+          "prompt": "Welk platform draait welke applicatie?",
+          "hint": "Getekend als een assignment van de node naar de applicatiecomponent of het artefact dat erop staat.",
+          "why": "Een node plus een applicatie plus deze verbinding leveren het gezichtspunt Deployment op.",
+          "source_types": [
+            "Node",
+            "Device"
+          ],
+          "target_types": [
+            "ApplicationComponent",
+            "Artifact"
+          ],
+          "default_relationship": "assignment"
+        },
+        {
+          "id": "rel_node_contains",
+          "type": "relationship_grid",
+          "prompt": "Welk platform is opgebouwd uit welke hardware of systeemsoftware?",
+          "hint": "Getekend als een composition. In ArchiMate 3.2 is een device geen soort node meer, dus deze verbinding moet worden benoemd.",
+          "why": "Zorgt dat het gezichtspunt Technologie laat zien waar een platform daadwerkelijk uit bestaat.",
+          "source_types": [
+            "Node"
+          ],
+          "target_types": [
+            "Device",
+            "SystemSoftware",
+            "Node"
+          ],
+          "default_relationship": "composition"
+        },
+        {
+          "id": "rel_tech_serves_app",
+          "type": "relationship_grid",
+          "prompt": "Welke platformdienst wordt door welke applicatie gebruikt?",
+          "hint": "Getekend als een serving-relatie van technologie omhoog naar applicatie.",
+          "why": "Toont de afhankelijkheid die een applicatie breekt als een platformdienst wordt ingetrokken.",
+          "source_types": [
+            "TechnologyService",
+            "CommunicationNetwork"
+          ],
+          "target_types": [
+            "ApplicationComponent",
+            "ApplicationService",
+            "Node"
+          ],
+          "default_relationship": "serving"
+        },
+        {
+          "id": "rel_capability_realized",
+          "type": "relationship_grid",
+          "prompt": "Wat maakt elke capability mogelijk?",
+          "hint": "Getekend als een realisatie van het concrete ding omhoog naar de capability.",
+          "why": "Verbindt het Capability-overzicht met de systemen en processen eronder.",
+          "source_types": [
+            "ApplicationComponent",
+            "BusinessProcess",
+            "BusinessService",
+            "Resource"
+          ],
+          "target_types": [
+            "Capability",
+            "ValueStream"
+          ],
+          "default_relationship": "realization"
+        },
+        {
+          "id": "rel_value_stream_sequence",
+          "type": "relationship_grid",
+          "prompt": "Welke stap in de waardestroom leidt tot welke volgende stap?",
+          "hint": "Getekend als een triggering-relatie.",
+          "why": "Zet de stappen van de waardestroom in volgorde op de plaat.",
+          "source_types": [
+            "ValueStream"
+          ],
+          "target_types": [
+            "ValueStream"
+          ],
+          "default_relationship": "triggering"
+        },
+        {
+          "id": "rel_requirement_realizes",
+          "type": "relationship_grid",
+          "prompt": "Welke eis dient welk principe of doel?",
+          "hint": "Getekend als een realisatie binnen de motivatielaag.",
+          "why": "Dit is de keten die het gezichtspunt Doelrealisatie tekent. Een eis die nergens naar wijst is meestal een eis waar niemand om heeft gevraagd.",
+          "source_types": [
+            "Requirement",
+            "Constraint",
+            "Outcome",
+            "Principle"
+          ],
+          "target_types": [
+            "Goal",
+            "Principle",
+            "Outcome",
+            "Driver"
+          ],
+          "default_relationship": "realization"
+        },
+        {
+          "id": "rel_driver_from_stakeholder",
+          "type": "relationship_grid",
+          "prompt": "Welke belanghebbende geeft om welke druk of welk doel?",
+          "hint": "Getekend als een associatie of een invloed binnen de motivatielaag.",
+          "why": "Dit is de volledige inhoud van het gezichtspunt Belanghebbenden.",
+          "source_types": [
+            "Stakeholder"
+          ],
+          "target_types": [
+            "Driver",
+            "Goal",
+            "Outcome",
+            "Assessment"
+          ],
+          "default_relationship": "association"
+        },
+        {
+          "id": "rel_assessment_influences",
+          "type": "relationship_grid",
+          "prompt": "Welke bevinding raakt welke druk of welk doel?",
+          "hint": "Getekend als een influence-relatie.",
+          "why": "Toont de redenering van bewijs naar intentie in plaats van die te veronderstellen.",
+          "source_types": [
+            "Assessment"
+          ],
+          "target_types": [
+            "Driver",
+            "Goal",
+            "Requirement"
+          ],
+          "default_relationship": "influence"
+        },
+        {
+          "id": "rel_realizes_goal",
+          "type": "relationship_grid",
+          "prompt": "Welk systeem, proces of platform voldoet aan welke eis of welk doel?",
+          "hint": "Getekend als een realisatie van de kernarchitectuur omhoog naar de motivatielaag.",
+          "why": "Dit is het gezichtspunt Eisrealisatie, en zo vind je eisen waar niets aan voldoet.",
+          "source_layers": [
+            "strategy",
+            "business",
+            "application",
+            "technology"
+          ],
+          "target_types": [
+            "Requirement",
+            "Constraint",
+            "Goal",
+            "Outcome",
+            "Principle"
+          ],
+          "default_relationship": "realization"
+        },
+        {
+          "id": "rel_workpackage_delivers",
+          "type": "relationship_grid",
+          "prompt": "Welk stuk werk levert welk product op?",
+          "hint": "Getekend als een realisatie.",
+          "why": "Nodig voor het gezichtspunt Implementatie en migratie.",
+          "source_types": [
+            "WorkPackage"
+          ],
+          "target_types": [
+            "Deliverable"
+          ],
+          "default_relationship": "realization"
+        },
+        {
+          "id": "rel_deliverable_reaches_plateau",
+          "type": "relationship_grid",
+          "prompt": "Welk opgeleverd product brengt je naar welke stabiele toestand?",
+          "hint": "Getekend als een realisatie van een deliverable naar een plateau.",
+          "why": "Verbindt het werk met de toestanden in het migratieplan.",
+          "source_types": [
+            "Deliverable"
+          ],
+          "target_types": [
+            "Plateau"
+          ],
+          "default_relationship": "realization"
+        },
+        {
+          "id": "rel_plateau_sequence",
+          "type": "relationship_grid",
+          "prompt": "Welke stabiele toestand leidt tot welke volgende?",
+          "hint": "Getekend als een triggering-relatie tussen plateaus.",
+          "why": "Twee plateaus op volgorde leveren het gezichtspunt Migratie op.",
+          "source_types": [
+            "Plateau"
+          ],
+          "target_types": [
+            "Plateau",
+            "Gap"
+          ],
+          "default_relationship": "triggering"
+        },
+        {
+          "id": "rel_object_structure",
+          "type": "relationship_grid",
+          "prompt": "Welk stuk informatie is onderdeel van, of een versie van, welk ander?",
+          "hint": "Getekend als een composition, aggregation of realisatie tussen objecten.",
+          "why": "Maakt van een platte lijst objecten het gezichtspunt Informatiestructuur.",
+          "source_types": [
+            "BusinessObject",
+            "DataObject",
+            "Product",
+            "Contract",
+            "Artifact"
+          ],
+          "target_types": [
+            "BusinessObject",
+            "DataObject",
+            "Product",
+            "Contract"
+          ],
+          "default_relationship": "realization"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "index": 8,
+      "title": "Controleren en genereren",
+      "layer": null,
+      "blurb": "Controleer het model, corrigeer namen of statussen, en genereer daarna de platen en de samenvatting.",
+      "questions": []
+    }
+  ]
+}

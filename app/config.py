@@ -81,6 +81,7 @@ class AppConfig(object):
         llm_timeout_seconds=None,
         llm_max_suggestions=None,
         llm_secret_name=None,
+        locale=None,
         clock=None,
     ):
         self.environment = detect_environment()
@@ -135,6 +136,18 @@ class AppConfig(object):
         self.llm_secret_name = llm_secret_name or _env(
             "LLM_SECRET_NAME", "archimate_llm_api_key"
         )
+        # One code path, two languages. Everything a user reads comes from the
+        # catalogue in app/i18n/; the session document itself holds no prose from
+        # either language, so a session moves between locales unchanged.
+        from .i18n import DEFAULT_LOCALE, LOCALES, load as load_messages
+
+        self.locale = (locale or _env("LOCALE", DEFAULT_LOCALE)).strip().lower()
+        if self.locale not in LOCALES:
+            raise ConfigError(
+                "%sLOCALE must be one of %s, got %r"
+                % (ENV_PREFIX, ", ".join(LOCALES), self.locale)
+            )
+        self.messages = load_messages(self.locale)
         # Injectable clock. The golden-file tests freeze this; see docs/decisions.md.
         self.clock = clock or utc_now
         self.schema_version = SCHEMA_VERSION
@@ -186,6 +199,7 @@ class AppConfig(object):
     def describe(self):
         return {
             "environment": self.environment,
+            "locale": self.locale,
             "storage_backend": self.storage_backend,
             "storage_root": self.storage_root if self.storage_backend == "local" else None,
             "folder_name": self.folder_name

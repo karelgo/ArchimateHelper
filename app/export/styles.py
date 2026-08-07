@@ -17,13 +17,6 @@ STATUS_STROKE = {
 }
 STATUS_DASHED = ("removed",)
 
-STATUS_LEGEND = (
-    ("as-is / to-be", None, "layer colour"),
-    ("new", STATUS_STROKE["new"], "green outline"),
-    ("changed", STATUS_STROKE["changed"], "orange outline"),
-    ("removed", STATUS_STROKE["removed"], "red dashed outline"),
-)
-
 COMMON_EDGE_STYLE = (
     "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;"
     "orthogonalLoop=1;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#555555;"

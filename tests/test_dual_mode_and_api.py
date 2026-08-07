@@ -174,7 +174,11 @@ def test_questionnaire_route_returns_the_bank_and_the_catalogue(client):
     payload = client.get("/api/questionnaire").get_json()
     assert payload["questionnaire"]["steps"]
     assert payload["element_types"]
-    assert payload["statuses"] == ["as-is", "to-be", "new", "changed", "removed"]
+    assert [row["value"] for row in payload["statuses"]] == [
+        "as-is", "to-be", "new", "changed", "removed"
+    ]
+    assert payload["locale"] == "en"
+    assert payload["ui"]["app.title"]
 
 
 def _new_session(client):

@@ -246,6 +246,53 @@ brief, and does nothing else.
 - **The brief is capped at 6000 characters** before it leaves, so a stray paste
   of an entire intranet cannot be shipped to a third party by accident.
 
+### Two languages, one code path
+
+Asked for after the build. Implemented as a locale layer rather than a fork.
+
+- **`app/i18n/{en,nl}.json`** hold every user-facing string; `AppConfig.locale`
+  picks one and everything reads `config.messages`. A test asserts the two
+  catalogues have exactly the same key set, so a new string cannot be added in
+  one language only.
+- **One question bank per locale** (`questions.en.json`, `questions.nl.json`)
+  rather than one file with embedded translations: an editor wants to read a
+  question with its prompt, not with three prompts. Safety comes from a test
+  that asserts the banks are structurally identical - same ids, types,
+  element_types, depends_on, source/target types, options - so only prose can
+  differ.
+- **`registry.py` lost its prose.** Viewpoint names, purposes, descriptions and
+  audiences moved to the catalogue, leaving the registry purely structural.
+  Adding a viewpoint now means a record plus four catalogue keys per language,
+  and a missing key fails loudly at first use rather than rendering blank.
+- **Clauses name a `noun` key, not an English label.** The selector builds the
+  skip reason from `noun.<key>.one` / `.many` plus sentence templates, so the
+  Dutch reason is a Dutch sentence rather than an English frame with Dutch words
+  dropped into it. Dutch needs a verb where English needs none, so the template
+  carries a `{verb}` placeholder that is empty in English.
+- **ArchiMate identifiers stay English.** Element type keys and relationship
+  type names are identifiers: they are written into the session document and
+  into the `.drawio` attributes that validator check 6 and 7 read back. The
+  guillemet type tag on each box stays canonical in both locales - which is also
+  what Dutch architecture practice expects, since the standard is not
+  officially translated. The Dutch label appears in the tooltip and everywhere
+  in the interface.
+- **Developer-facing diagnostics stay English:** validator failures naming a
+  page and a cell, configuration errors at startup, question-bank load errors.
+  Those are read by whoever operates the thing; translating them would make a
+  support conversation harder, not easier.
+- **A session document is locale-independent.** It contains question ids and
+  ArchiMate type keys, no prose. A test drives the same sample project through
+  both banks with a frozen id generator and asserts the documents are identical,
+  and separately asserts that no catalogue string longer than 30 characters
+  appears anywhere in the document.
+- **Golden files per locale.** `golden.drawio`/`golden.md` and
+  `golden.nl.drawio`/`golden.nl.md`, plus a test that both locales produce the
+  same number of pages, elements and edges. Any difference between the two files
+  is therefore purely language, which is exactly what is being pinned.
+- **The split-page note names the ArchiMate relationship type, not the localized
+  verb.** "grouped by realization relationships" is a technical grouping label;
+  "grouped by realizes relationships" reads like a mistake in either language.
+
 ### Repository layout
 
 Built at the repository root rather than inside a nested `archimate-interviewer/`

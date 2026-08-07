@@ -12,6 +12,7 @@ Two design rules keep this boring:
 
 from typing import Any, Dict, List, Optional
 
+from .. import i18n
 from ..model import element_types as et
 from ..model import relationships as rel
 from ..model.schema import Assumption, Element, Relationship
@@ -97,7 +98,8 @@ def _is_answered(model, question):
     return True
 
 
-def step_state(model, questionnaire, step):
+def step_state(model, questionnaire, step, messages=None):
+    messages = messages or i18n.load()
     visible = step_is_visible(model, step)
     questions = visible_questions(model, questionnaire, step) if visible else []
     answered = [q for q in questions if _is_answered(model, q)]
@@ -107,14 +109,15 @@ def step_state(model, questionnaire, step):
         "index": step.index,
         "title": step.title,
         "layer": step.layer,
-        "layer_label": et.LAYER_LABELS.get(step.layer) if step.layer else None,
+        "layer_label": messages.t("layer.%s" % step.layer) if step.layer else None,
         "blurb": step.blurb,
         "visible": visible,
         "skipped_reason": (
             None
             if visible
-            else "You left the %s part out of scope in step 0."
-            % (et.LAYER_LABELS.get(step.layer, step.layer),)
+            else messages.t(
+                "engine.step_out_of_scope", layer=messages.t("layer.%s" % step.layer)
+            )
         ),
         "question_ids": [q.id for q in questions],
         "total": len(questions),
@@ -125,31 +128,33 @@ def step_state(model, questionnaire, step):
     }
 
 
-def all_step_states(model, questionnaire):
-    return [step_state(model, questionnaire, step) for step in questionnaire.steps]
+def all_step_states(model, questionnaire, messages=None):
+    messages = messages or i18n.load()
+    return [step_state(model, questionnaire, step, messages) for step in questionnaire.steps]
 
 
-def visible_question_payload(model, questionnaire, step):
+def visible_question_payload(model, questionnaire, step, messages=None):
     """Questions for one step, each with the extra data the front end needs."""
+    messages = messages or i18n.load()
     payload = []
     for question in visible_questions(model, questionnaire, step):
-        item = question.as_dict()
+        item = question.as_dict(messages)
         item["value"] = model.answers.get(question.id)
         if question.type == "relationship_grid":
             sources, targets = grid_candidates(model, question)
-            item["sources"] = [_element_option(e) for e in sources]
-            item["targets"] = [_element_option(e) for e in targets]
+            item["sources"] = [_element_option(e, messages) for e in sources]
+            item["targets"] = [_element_option(e, messages) for e in targets]
             item["pair_options"] = _pair_options(sources, targets, question)
         payload.append(item)
     return payload
 
 
-def _element_option(element):
+def _element_option(element, messages):
     return {
         "id": element.id,
         "name": element.name,
         "type": element.type,
-        "type_label": et.get(element.type).label,
+        "type_label": messages.t("element.%s.label" % element.type),
         "layer": element.layer,
     }
 
@@ -222,18 +227,18 @@ def _coerce(question, value, config):
         if value is None:
             return ""
         if not isinstance(value, str):
-            raise EngineError("%s expects a piece of text." % question.id)
+            raise EngineError(config.messages.t("engine.error.text", question=question.id))
         return value.strip()
 
     if question.type == "single_select":
         if value in (None, ""):
             return ""
         if not isinstance(value, str):
-            raise EngineError("%s expects a single choice." % question.id)
+            raise EngineError(config.messages.t("engine.error.single", question=question.id))
         allowed = [o["value"] for o in question.normalised_options()]
         if value not in allowed:
             raise EngineError(
-                "%r is not one of the options for %s." % (value, question.id)
+                config.messages.t("engine.error.not_option", value=value, question=question.id)
             )
         return value
 
@@ -241,12 +246,14 @@ def _coerce(question, value, config):
         if value is None:
             return []
         if not isinstance(value, list):
-            raise EngineError("%s expects a list of choices." % question.id)
+            raise EngineError(config.messages.t("engine.error.multi", question=question.id))
         allowed = [o["value"] for o in question.normalised_options()]
         out = []
         for item in value:
             if item not in allowed:
-                raise EngineError("%r is not one of the options for %s." % (item, question.id))
+                raise EngineError(
+                    config.messages.t("engine.error.not_option", value=item, question=question.id)
+                )
             if item not in out:
                 out.append(item)
         return out
@@ -255,11 +262,13 @@ def _coerce(question, value, config):
         if value is None:
             return []
         if not isinstance(value, list):
-            raise EngineError("%s expects a list of items." % question.id)
+            raise EngineError(config.messages.t("engine.error.items", question=question.id))
         out = []
         for raw in value:
             if not isinstance(raw, dict):
-                raise EngineError("Every item in %s must be an object." % question.id)
+                raise EngineError(
+                    config.messages.t("engine.error.item_object", question=question.id)
+                )
             name = (raw.get("name") or "").strip()
             if not name:
                 continue  # a blank row is how the front end represents "not filled in"
@@ -277,18 +286,20 @@ def _coerce(question, value, config):
         if value is None:
             return []
         if not isinstance(value, list):
-            raise EngineError("%s expects a list of connections." % question.id)
+            raise EngineError(config.messages.t("engine.error.grid", question=question.id))
         out = []
         for raw in value:
             if not isinstance(raw, dict):
-                raise EngineError("Every connection in %s must be an object." % question.id)
+                raise EngineError(
+                    config.messages.t("engine.error.grid_object", question=question.id)
+                )
             source = raw.get("source")
             target = raw.get("target")
             if not source or not target:
                 continue
             if source == target:
                 raise EngineError(
-                    "A connection cannot start and end on the same element (%s)." % source
+                    config.messages.t("engine.error.self_link", element=source)
                 )
             entry = {"source": source, "target": target}
             if raw.get("type"):
@@ -302,7 +313,7 @@ def _coerce(question, value, config):
                 out.append(entry)
         return out
 
-    raise EngineError("Unsupported question type %r." % question.type)
+    raise EngineError(config.messages.t("engine.error.unsupported", type=question.type))
 
 
 def _clean_field(field_name, raw, config):
@@ -417,6 +428,9 @@ def _reorder_elements(model, questionnaire):
     model.elements = result
 
 
+ACCESS_LABELS = {"read": "read", "write": "write", "readwrite": "read/write"}
+
+
 def _rebuild_question_relationships(model, questionnaire):
     """Regenerate every relationship the grids imply, keeping manual ones."""
     manual = [r for r in model.relationships if r.derived_from != "question"]
@@ -444,9 +458,7 @@ def _rebuild_question_relationships(model, questionnaire):
             seen_pairs.add(key)
             label = entry.get("label", "")
             if type_key == "access" and entry.get("access_mode"):
-                label = {"read": "read", "write": "write", "readwrite": "read/write"}[
-                    entry["access_mode"]
-                ]
+                label = ACCESS_LABELS[entry["access_mode"]]
             reuse = previous.get(key)
             if reuse is not None:
                 relationship = reuse
@@ -469,7 +481,8 @@ def _rebuild_question_relationships(model, questionnaire):
 # --------------------------------------------------------------------------
 
 
-def model_overview(model, questionnaire):
+def model_overview(model, questionnaire, messages=None):
+    messages = messages or i18n.load()
     """Counts the review screen and the results screen both need."""
     per_layer = []
     for layer in et.LAYERS:
@@ -482,11 +495,11 @@ def model_overview(model, questionnaire):
         per_layer.append(
             {
                 "layer": layer,
-                "label": et.LAYER_LABELS[layer],
+                "label": messages.t("layer.%s" % layer),
                 "in_scope": layer in model.layers_in_scope,
                 "count": len(elements),
                 "by_type": [
-                    {"type": key, "label": et.get(key).label, "count": per_type[key]}
+                    {"type": key, "label": messages.t("element.%s.label" % key), "count": per_type[key]}
                     for key in sorted(per_type)
                 ],
             }
@@ -534,10 +547,10 @@ def element_edits(model, edits, config):
     changed = 0
     for edit in edits or []:
         if not isinstance(edit, dict):
-            raise EngineError("Each edit must be an object.")
+            raise EngineError(config.messages.t("engine.error.edit_object"))
         element = by_id.get(edit.get("id"))
         if element is None:
-            raise EngineError("No element with id %r." % edit.get("id"))
+            raise EngineError(config.messages.t("engine.error.unknown_element", id=edit.get("id")))
         for field_name in editable:
             if field_name not in edit:
                 continue
@@ -545,7 +558,7 @@ def element_edits(model, edits, config):
             if field_name == "name":
                 value = _truncate((edit.get("name") or "").strip(), config.max_label_chars)
                 if not value:
-                    raise EngineError("An element cannot have an empty name.")
+                    raise EngineError(config.messages.t("engine.error.empty_name"))
             if getattr(element, field_name) != value:
                 setattr(element, field_name, value)
                 _write_edit_back_to_answer(model, element, field_name, value)

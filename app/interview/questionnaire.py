@@ -11,7 +11,16 @@ from typing import Dict, List, Optional
 
 from ..model import element_types as et
 
-QUESTIONS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "questions.json")
+BANK_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def bank_path(locale="en"):
+    """One question bank per locale, same ids and structure in each."""
+    return os.path.join(BANK_DIR, "questions.%s.json" % locale)
+
+
+# Kept for callers that only want the default bank.
+QUESTIONS_PATH = bank_path("en")
 
 BANK_SCHEMA_VERSION = "1.0"
 
@@ -100,7 +109,7 @@ class Question(object):
                 out.append({"value": option, "label": option})
         return out
 
-    def as_dict(self):
+    def as_dict(self, messages=None):
         payload = {
             "id": self.id,
             "type": self.type,
@@ -132,7 +141,11 @@ class Question(object):
                 }
             )
         if self.element_type:
-            payload["element_type_label"] = et.get(self.element_type).label
+            payload["element_type_label"] = (
+                messages.t("element.%s.label" % self.element_type)
+                if messages is not None
+                else et.get(self.element_type).label
+            )
             payload["element_layer"] = et.get(self.element_type).layer
         return payload
 
@@ -276,7 +289,7 @@ class Questionnaire(object):
 
         if problems:
             raise QuestionnaireError(
-                "questions.json is not usable:\n  - " + "\n  - ".join(problems)
+                "the question bank is not usable:\n  - " + "\n  - ".join(problems)
             )
 
     def _validate_question(self, question, seen_question_ids):
@@ -368,18 +381,18 @@ class Questionnaire(object):
 _CACHE = {}
 
 
-def load(path=None):
-    """Load and validate the bank. Cached per path; the file is read once."""
-    path = path or QUESTIONS_PATH
+def load(locale=None, path=None):
+    """Load and validate one locale's bank. Cached per path; read once."""
+    path = path or bank_path(locale or "en")
     if path in _CACHE:
         return _CACHE[path]
     if not os.path.exists(path):
-        raise QuestionnaireError("questions.json not found at %s" % path)
+        raise QuestionnaireError("question bank not found at %s" % path)
     with open(path, "r", encoding="utf-8") as handle:
         try:
             raw = json.load(handle)
         except ValueError as exc:
-            raise QuestionnaireError("questions.json is not valid JSON: %s" % exc)
+            raise QuestionnaireError("%s is not valid JSON: %s" % (path, exc))
     questionnaire = Questionnaire(raw)
     _CACHE[path] = questionnaire
     return questionnaire

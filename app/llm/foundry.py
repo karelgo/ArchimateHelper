@@ -26,6 +26,13 @@ import urllib.error
 import urllib.request
 
 from ..config import resolve_llm_api_key
+from ..i18n import load as _load_messages
+
+
+def MESSAGES():
+    """Transport errors are raised before a config is in scope; default locale."""
+    return _load_messages()
+
 from ..model import element_types as et
 from .base import LlmAssist, LlmUnavailable
 
@@ -94,23 +101,20 @@ class UrllibTransport(object):
             except Exception:
                 pass
             raise LlmUnavailable(
-                "The model endpoint returned HTTP %s. %s"
-                % (exc.code, _safe_detail(detail))
+                MESSAGES().t("llm.http_error", code=exc.code, detail=_safe_detail(detail))
             )
         except urllib.error.URLError as exc:
             raise LlmUnavailable(
-                "Could not reach the model endpoint (%s). The interview carries "
-                "on without it." % (getattr(exc, "reason", exc),)
+                MESSAGES().t("llm.unreachable", reason=getattr(exc, "reason", exc))
             )
         except Exception as exc:
             raise LlmUnavailable(
-                "The model endpoint call failed (%s). The interview carries on "
-                "without it." % (type(exc).__name__,)
+                MESSAGES().t("llm.call_failed", error=type(exc).__name__)
             )
         try:
             return json.loads(raw.decode("utf-8"))
         except ValueError:
-            raise LlmUnavailable("The model endpoint returned something that was not JSON.")
+            raise LlmUnavailable(MESSAGES().t("llm.not_json"))
 
 
 def _safe_detail(text):
@@ -133,8 +137,7 @@ class FoundryLlmAssist(LlmAssist):
         key = resolve_llm_api_key(self.config)
         if not key:
             raise LlmUnavailable(
-                "No API key for the model endpoint. Set ARCHIMATE_LLM_API_KEY, or "
-                "in Dataiku add a user secret called %r." % (self.config.llm_secret_name,)
+                self.config.messages.t("llm.no_key", secret=self.config.llm_secret_name)
             )
         return key
 
@@ -156,7 +159,7 @@ class FoundryLlmAssist(LlmAssist):
             "api_style": self.config.llm_api_style,
             "reason": None
             if ready
-            else "The endpoint is configured but no API key could be resolved.",
+            else self.config.messages.t("llm.no_key", secret=self.config.llm_secret_name),
         }
 
     def _url(self):
@@ -213,18 +216,18 @@ class FoundryLlmAssist(LlmAssist):
         if self.config.llm_api_style == "chat_completions":
             choices = document.get("choices") or []
             if not choices:
-                raise LlmUnavailable("The model returned no choices.")
+                raise LlmUnavailable(self.config.messages.t("llm.no_choices"))
             message = choices[0].get("message") or {}
             text = message.get("content")
             if not text:
-                raise LlmUnavailable("The model returned an empty message.")
+                raise LlmUnavailable(self.config.messages.t("llm.empty_message"))
             return text
 
         status = document.get("status")
         if status and status != "completed":
             incomplete = (document.get("incomplete_details") or {}).get("reason")
             raise LlmUnavailable(
-                "The model stopped before finishing (%s)." % (incomplete or status)
+                self.config.messages.t("llm.incomplete", reason=incomplete or status)
             )
         for item in document.get("output") or []:
             if item.get("type") != "message":
@@ -236,23 +239,24 @@ class FoundryLlmAssist(LlmAssist):
                 p.get("refusal") for p in item.get("content") or [] if p.get("refusal")
             ]
             if refusal:
-                raise LlmUnavailable("The model declined to answer: %s" % refusal[0])
-        raise LlmUnavailable("The model returned no text.")
+                raise LlmUnavailable(
+                    self.config.messages.t("llm.refused", reason=refusal[0])
+                )
+        raise LlmUnavailable(self.config.messages.t("llm.no_text"))
 
     # -- the one thing this is allowed to do -------------------------------
 
     def suggest_element_names(self, question, brief, model):
         if not question.element_type:
-            raise LlmUnavailable(
-                "Suggestions are only offered for questions that collect ArchiMate elements."
-            )
+            raise LlmUnavailable(self.config.messages.t("llm.not_element_question"))
         brief = (brief or "").strip()
         if not brief:
-            raise LlmUnavailable("Paste a short project brief first; there is nothing to read.")
+            raise LlmUnavailable(self.config.messages.t("llm.no_brief"))
         if len(brief) > MAX_BRIEF_CHARS:
             brief = brief[:MAX_BRIEF_CHARS]
 
         element_type = et.get(question.element_type)
+        plain = self.config.messages.t("element.%s.plain" % element_type.key)
         existing = [element.name for element in model.elements_from_answer(question.id)]
 
         user_text = "\n".join(
@@ -261,7 +265,7 @@ class FoundryLlmAssist(LlmAssist):
                 brief,
                 "",
                 "Element type to propose: %s (%s, %s layer)."
-                % (element_type.key, element_type.plain_name, element_type.layer),
+                % (element_type.key, plain, element_type.layer),
                 "The interview question is: %s" % question.prompt,
                 "Hint shown to the user: %s" % (question.hint or "(none)"),
                 "Already captured for this question, do not repeat: %s"
@@ -280,9 +284,9 @@ class FoundryLlmAssist(LlmAssist):
         try:
             parsed = json.loads(text)
         except ValueError:
-            raise LlmUnavailable("The model's reply was not the JSON that was asked for.")
+            raise LlmUnavailable(self.config.messages.t("llm.bad_json"))
         if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
-            raise LlmUnavailable("The model's reply did not have the expected shape.")
+            raise LlmUnavailable(self.config.messages.t("llm.bad_shape"))
 
         seen = set(name.strip().lower() for name in existing)
         out = []
@@ -304,9 +308,7 @@ class FoundryLlmAssist(LlmAssist):
         return out
 
     def suggest_description(self, element, model):
-        raise LlmUnavailable(
-            "Rewriting descriptions is not implemented. Only item suggestions are."
-        )
+        raise LlmUnavailable(self.config.messages.t("llm.not_implemented"))
 
 
 def _tidy(value, limit):

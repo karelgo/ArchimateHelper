@@ -66,7 +66,7 @@ def register(app, config=None):
         )
 
     # Fail here, at startup, rather than half way through somebody's interview.
-    questionnaire = questionnaire_module.load()
+    questionnaire = questionnaire_module.load(config.locale)
     store = build_store(config)
     llm_assist = build_assist(config)
 

@@ -55,7 +55,11 @@ class LlmAssist(object):
 class NoOpLlmAssist(LlmAssist):
     """The default. Reports itself as unavailable and suggests nothing."""
 
-    reason = "The model assist is switched off. Set ARCHIMATE_LLM_ASSIST_ENABLED=true to turn it on."
+    def __init__(self, messages=None):
+        from ..i18n import load
+
+        self.messages = messages or load()
+        self.reason = self.messages.t("llm.off")
 
     def suggest_element_names(self, question, brief, model):
         raise LlmUnavailable(self.reason)
@@ -77,7 +81,7 @@ def build_assist(config, transport=None):
     can open a socket, which is what keeps the default path offline.
     """
     if not config.llm_assist_enabled:
-        return NoOpLlmAssist()
+        return NoOpLlmAssist(config.messages)
     # Imported here on purpose: with the assist off, nothing in the process has
     # imported urllib and there is no network-capable code path at all.
     from .foundry import FoundryLlmAssist

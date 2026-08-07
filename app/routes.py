@@ -13,6 +13,7 @@ from .config import is_valid_session_id
 from .export import drawio, summaries
 from .export.validator import ValidationError
 from .interview import engine
+from . import i18n
 from .interview.questionnaire import QuestionnaireError
 from .llm.base import LlmUnavailable
 from .model import element_types as et
@@ -56,23 +57,25 @@ def _json_body():
     length = request.content_length or 0
     if length > bundle.config.max_request_bytes:
         raise ApiError(
-            "That request is %d bytes, over the %d byte limit."
-            % (length, bundle.config.max_request_bytes),
+            bundle.config.messages.t(
+                "route.error.too_big", size=length, limit=bundle.config.max_request_bytes
+            ),
             status=413,
         )
     body = request.get_json(silent=True)
     if body is None:
-        raise ApiError("Expected a JSON object in the request body.")
+        raise ApiError(bundle.config.messages.t("route.error.expected_json"))
     if not isinstance(body, dict):
-        raise ApiError("Expected a JSON object, not a %s." % type(body).__name__)
+        raise ApiError(
+            bundle.config.messages.t("route.error.not_object", type=type(body).__name__)
+        )
     return body
 
 
 def _require_session_id(session_id):
     if not is_valid_session_id(session_id):
         raise ApiError(
-            "%r is not a valid session id. A session id is 32 lowercase hex "
-            "characters." % (session_id,),
+            services().config.messages.t("route.error.bad_session_id", value=session_id),
             status=400,
         )
     return session_id
@@ -84,7 +87,9 @@ def _load(session_id):
     try:
         document = bundle.store.load(session_id)
     except SessionNotFound:
-        raise ApiError("No session with id %s." % session_id, status=404)
+        raise ApiError(
+            bundle.config.messages.t("route.error.no_session", id=session_id), status=404
+        )
     except StorageError as exc:
         raise ApiError(str(exc), status=500)
     try:
@@ -109,7 +114,7 @@ def _state(model):
         "session_id": model.session_id,
         "project": model.project.as_dict(),
         "layers_in_scope": model.layers_in_scope,
-        "steps": engine.all_step_states(model, bundle.questionnaire),
+        "steps": engine.all_step_states(model, bundle.questionnaire, bundle.config.messages),
         "overview": engine.model_overview(model, bundle.questionnaire),
         "generated": model.generated,
     }
@@ -133,15 +138,23 @@ def _generate(model):
     )
     if problems:
         raise ApiError(
-            "The model cannot be exported yet: %s" % validation.describe(problems),
+            bundle.config.messages.t(
+                "route.error.cannot_export", problems=validation.describe(problems)
+            ),
             status=422,
         )
 
     generated_at = bundle.config.now_iso()
-    pages, generated_ids, skipped = selector.select(model, bundle.questionnaire)
+    messages = bundle.config.messages
+    intake_step = bundle.questionnaire.step("intake").title
+    pages, generated_ids, skipped = selector.select(
+        model, bundle.questionnaire, messages
+    )
     try:
         if pages:
-            xml = drawio.build_drawio(pages, model, bundle.config, generated_at)
+            xml = drawio.build_drawio(
+                pages, model, bundle.config, generated_at, intake_step
+            )
         else:
             xml = drawio.empty_drawio(model, bundle.config, generated_at)
     except ValidationError as exc:
@@ -183,7 +196,7 @@ def _generate(model):
                     {
                         "id": element.id,
                         "type": element.type,
-                        "type_label": et.get(element.type).label,
+                        "type_label": bundle.config.messages.t("element.%s.label" % element.type),
                         "name": element.name,
                         "status": element.status,
                         "owner": element.owner,
@@ -209,7 +222,7 @@ def _relationship_rows(page, model):
                 "from": source.name if source else relationship.source,
                 "to": target.name if target else relationship.target,
                 "type": relationship.type,
-                "label": rel.RELATIONSHIP_LABELS.get(relationship.type, relationship.type),
+                "label": services().config.messages.t("relationship.%s" % relationship.type),
                 "note": relationship.label,
                 "legality": relationship.legality,
             }
@@ -241,33 +254,50 @@ def health():
 @api.route("/api/questionnaire", methods=["GET"])
 def questionnaire_route():
     bundle = services()
+    m = bundle.config.messages
     return jsonify(
         {
             "questionnaire": bundle.questionnaire.as_dict(),
-            "element_types": et.catalogue_as_dicts(),
+            "element_types": [
+                dict(
+                    row,
+                    label=m.t("element.%s.label" % row["key"]),
+                    plain_name=m.t("element.%s.plain" % row["key"]),
+                )
+                for row in et.catalogue_as_dicts()
+            ],
             "layers": [
                 {
                     "key": layer,
-                    "label": et.LAYER_LABELS[layer],
+                    "label": m.t("layer.%s" % layer),
                     "fill": et.LAYER_COLOURS[layer]["fill"],
                     "stroke": et.LAYER_COLOURS[layer]["stroke"],
                 }
                 for layer in et.LAYERS
             ],
-            "statuses": list(et.STATUSES),
-            "criticalities": list(et.CRITICALITIES),
-            "relationship_labels": rel.RELATIONSHIP_LABELS,
+            "statuses": [
+                {"value": v, "label": m.t("status.%s" % v)} for v in et.STATUSES
+            ],
+            "criticalities": [
+                {"value": v, "label": m.t("criticality.%s" % v)} for v in et.CRITICALITIES
+            ],
+            "relationship_labels": dict(
+                (name, m.t("relationship.%s" % name)) for name in rel.RELATIONSHIP_STRENGTH
+            ),
             "confidences": list(et.CONFIDENCES),
             "llm_assist": services().llm_assist.describe(),
             "viewpoints": [
                 {
                     "id": viewpoint["id"],
-                    "name": viewpoint["name"],
-                    "purpose": viewpoint["purpose"],
-                    "stakeholders": viewpoint["stakeholders"],
+                    "name": m.t("viewpoint.%s.name" % viewpoint["id"]),
+                    "purpose": m.t("viewpoint.%s.purpose" % viewpoint["id"]),
+                    "stakeholders": m.list("viewpoint.%s.stakeholders" % viewpoint["id"]),
                 }
                 for viewpoint in registry.all_viewpoints()
             ],
+            "locale": bundle.config.locale,
+            "locales": i18n.available(),
+            "ui": m.prefixed("ui."),
         }
     )
 
@@ -309,13 +339,15 @@ def get_step(session_id, step_id):
         raise ApiError(str(exc), status=404)
     return jsonify(
         {
-            "step": engine.step_state(model, bundle.questionnaire, step),
-            "questions": engine.visible_question_payload(model, bundle.questionnaire, step),
+            "step": engine.step_state(model, bundle.questionnaire, step, bundle.config.messages),
+            "questions": engine.visible_question_payload(
+                model, bundle.questionnaire, step, bundle.config.messages
+            ),
             "elements": [
                 {
                     "id": element.id,
                     "type": element.type,
-                    "type_label": et.get(element.type).label,
+                    "type_label": bundle.config.messages.t("element.%s.label" % element.type),
                     "layer": element.layer,
                     "name": element.name,
                     "status": element.status,
@@ -338,7 +370,7 @@ def answer(session_id):
     body = _json_body()
     question_id = body.get("question_id")
     if not question_id:
-        raise ApiError("An answer needs a question_id.")
+        raise ApiError(bundle.config.messages.t("route.error.no_question_id"))
     _require_session_id(session_id)
     # Load, apply and save under one lock: autosave fires several of these at
     # once and an interleaved read would lose whichever answer landed first.
@@ -402,7 +434,7 @@ def suggest(session_id):
     body = _json_body()
     question_id = body.get("question_id")
     if not question_id:
-        raise ApiError("A suggestion request needs a question_id.")
+        raise ApiError(bundle.config.messages.t("route.error.no_suggest_question"))
     model = _load(session_id)
     try:
         question = bundle.questionnaire.question(question_id)
@@ -410,8 +442,7 @@ def suggest(session_id):
         raise ApiError(str(exc), status=404)
     if question.type != "item_list" or not question.element_type:
         raise ApiError(
-            "Suggestions are only offered for questions that collect ArchiMate "
-            "elements; %r does not." % question_id,
+            bundle.config.messages.t("route.error.not_item_list", question=question_id),
             status=422,
         )
     try:
@@ -426,13 +457,9 @@ def suggest(session_id):
             "ok": True,
             "question_id": question_id,
             "element_type": question.element_type,
-            "element_type_label": et.get(question.element_type).label,
+            "element_type_label": bundle.config.messages.t("element.%s.label" % question.element_type),
             "suggestions": suggestions,
-            "note": (
-                "These were proposed by a model from the brief you pasted. "
-                "Nothing has been added. Tick the ones that are right; they are "
-                "recorded as suggested until you confirm them."
-            ),
+            "note": bundle.config.messages.t("route.suggest.note"),
         }
     )
 

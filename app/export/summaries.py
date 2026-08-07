@@ -1,4 +1,8 @@
-"""The Markdown summary. Deterministic, generated from the model, no language model."""
+"""The Markdown summary. Deterministic, generated from the model, no language model.
+
+Every sentence comes from the message catalogue, so this file has the same shape
+in every locale and the two can never drift apart structurally.
+"""
 
 from ..interview import engine
 from ..model import element_types as et
@@ -14,47 +18,52 @@ def _cell(text):
     return text.replace("|", "\\|").replace("\n", " ").strip() or "—"
 
 
-def _heading(model, generated_at, config):
+def _header(messages, key):
+    """A pipe-separated header string from the catalogue, as Markdown table rows."""
+    columns = [part.strip() for part in messages.t(key).split("|")]
+    return ["| %s |" % " | ".join(columns), "|%s|" % "|".join(["---"] * len(columns))]
+
+
+def _heading(model, generated_at, config, messages):
     project = model.project
     lines = [
-        "# %s" % (project.name or "(unnamed project)"),
+        "# %s" % (project.name or messages.t("page.unnamed_project")),
         "",
-        "*ArchiMate viewpoint summary, generated %s from session `%s` (schema %s).*"
-        % (generated_at, model.session_id, config.schema_version),
+        messages.t(
+            "summary.subtitle",
+            generated=generated_at,
+            session=model.session_id,
+            schema=config.schema_version,
+        ),
         "",
     ]
     rows = [
-        ("Purpose", project.purpose),
-        ("Decision this supports", project.decision),
-        ("Audience", ", ".join(project.audience)),
-        ("In scope", project.scope_in),
-        ("Out of scope", project.scope_out),
-        ("Time horizon", project.horizon),
+        ("summary.row.purpose", project.purpose),
+        ("summary.row.decision", project.decision),
+        ("summary.row.audience", ", ".join(project.audience)),
+        ("summary.row.scope_in", project.scope_in),
+        ("summary.row.scope_out", project.scope_out),
+        ("summary.row.horizon", project.horizon),
         (
-            "Parts of the architecture described",
-            ", ".join(et.LAYER_LABELS[layer] for layer in model.layers_in_scope),
+            "summary.row.layers",
+            ", ".join(messages.t("layer.%s" % layer) for layer in model.layers_in_scope),
         ),
     ]
     lines.append("| | |")
     lines.append("|---|---|")
-    for label, value in rows:
-        lines.append("| **%s** | %s |" % (label, _cell(value)))
+    for key, value in rows:
+        lines.append("| **%s** | %s |" % (messages.t(key), _cell(value)))
     lines.append("")
     return lines
 
 
-def _model_overview(model):
-    lines = ["## What was captured", ""]
+def _model_overview(model, messages):
+    lines = ["## %s" % messages.t("summary.captured.title"), ""]
     if not model.elements:
-        lines.append(
-            "Nothing was captured beyond the project details, so no diagram page "
-            "could be generated. The list further down names every viewpoint and "
-            "the interview step that would enable it."
-        )
+        lines.append(messages.t("summary.captured.empty"))
         lines.append("")
         return lines
-    lines.append("| Layer | Elements | Types |")
-    lines.append("|---|---:|---|")
+    lines.extend(_header(messages, "summary.captured.header"))
     for layer in et.LAYERS:
         elements = model.elements_in_layer(layer)
         if not elements:
@@ -63,92 +72,95 @@ def _model_overview(model):
         for element in elements:
             counts[element.type] = counts.get(element.type, 0) + 1
         detail = ", ".join(
-            "%s (%d)" % (et.get(key).label, counts[key]) for key in sorted(counts)
+            "%s (%d)" % (messages.t("element.%s.label" % key), counts[key])
+            for key in sorted(counts)
         )
-        lines.append("| %s | %d | %s |" % (et.LAYER_LABELS[layer], len(elements), detail))
+        lines.append(
+            "| %s | %d | %s |" % (messages.t("layer.%s" % layer), len(elements), detail)
+        )
+    count = len(model.relationships)
     lines.append(
-        "| **Total** | **%d** | %d relationship%s |"
+        "| **%s** | **%d** | %s |"
         % (
+            messages.t("summary.captured.total"),
             len(model.elements),
-            len(model.relationships),
-            "" if len(model.relationships) == 1 else "s",
+            messages.t(
+                "summary.captured.relationships_one"
+                if count == 1
+                else "summary.captured.relationships_many",
+                count=count,
+            ),
         )
     )
     lines.append("")
     return lines
 
 
-def _page_section(page, model):
+def _page_section(page, model, messages, relationship_step):
     viewpoint = page.viewpoint
     lines = ["## %s" % page.name, ""]
-    lines.append("**Purpose.** %s" % viewpoint["purpose"])
+    lines.append("%s %s" % (messages.t("summary.page.purpose"), viewpoint["purpose"]))
     lines.append("")
-    lines.append("**Intended for.** %s." % ", ".join(viewpoint["stakeholders"]))
+    lines.append(
+        "%s %s." % (messages.t("summary.page.audience"), ", ".join(viewpoint["stakeholders"]))
+    )
     lines.append("")
-    lines.append("**What this view shows.** %s" % viewpoint["prose"])
+    lines.append("%s %s" % (messages.t("summary.page.shows"), viewpoint["prose"]))
     lines.append("")
     if page.note:
         lines.append("> %s" % page.note)
         lines.append("")
 
-    lines.append("### Elements on this page")
+    lines.append("### %s" % messages.t("summary.page.elements"))
     lines.append("")
     if page.elements:
-        lines.append("| Type | Name | Status | Owner |")
-        lines.append("|---|---|---|---|")
+        lines.extend(_header(messages, "summary.page.elements_header"))
         for element in page.elements:
             lines.append(
                 "| %s | %s | %s | %s |"
                 % (
-                    _cell(et.get(element.type).label),
+                    _cell(messages.t("element.%s.label" % element.type)),
                     _cell(element.name),
-                    _cell(element.status),
+                    _cell(messages.t("status.%s" % element.status)),
                     _cell(element.owner),
                 )
             )
     else:
-        lines.append("*No elements.*")
+        lines.append(messages.t("summary.page.no_elements"))
     lines.append("")
 
-    lines.append("### Relationships on this page")
+    lines.append("### %s" % messages.t("summary.page.relationships"))
     lines.append("")
     if page.relationships:
         by_id = dict((e.id, e) for e in model.elements)
-        lines.append("| From | Relationship | To | Note |")
-        lines.append("|---|---|---|---|")
+        lines.extend(_header(messages, "summary.page.relationships_header"))
         for relationship in page.relationships:
             source = by_id.get(relationship.source)
             target = by_id.get(relationship.target)
             note = relationship.label
             if relationship.legality == rel.LEGALITY_FALLBACK:
-                note = (note + " " if note else "") + "(weaker association used)"
+                note = (note + " " if note else "") + messages.t("summary.fallback_note")
             lines.append(
                 "| %s | %s | %s | %s |"
                 % (
                     _cell(source.name if source else relationship.source),
-                    _cell(rel.RELATIONSHIP_LABELS.get(relationship.type, relationship.type)),
+                    _cell(messages.t("relationship.%s" % relationship.type)),
                     _cell(target.name if target else relationship.target),
                     _cell(note),
                 )
             )
     else:
         lines.append(
-            "*No relationships. The elements are shown side by side; answer the "
-            "'How it connects' step to draw the links between them.*"
+            messages.t("summary.page.no_relationships", step=relationship_step)
         )
     lines.append("")
 
     fallbacks = [r for r in page.relationships if r.legality == rel.LEGALITY_FALLBACK]
     if fallbacks:
         by_id = dict((e.id, e) for e in model.elements)
-        lines.append("### Weaker relationships used on this page")
+        lines.append("### %s" % messages.t("summary.page.fallback_title"))
         lines.append("")
-        lines.append(
-            "ArchiMate has no structural relationship for the pairs below in this "
-            "direction, so a plain association was drawn instead. That is valid, but "
-            "it carries no meaning: check whether you meant the other direction, or a "
-            "different pair of elements."
-        )
+        lines.append(messages.t("summary.page.fallback_intro"))
         lines.append("")
         for relationship in fallbacks:
             source = by_id.get(relationship.source)
@@ -166,16 +178,13 @@ def _page_section(page, model):
     return lines
 
 
-def _skipped_section(skipped, questionnaire):
-    lines = ["## Viewpoints that were not generated", ""]
+def _skipped_section(skipped, messages):
+    lines = ["## %s" % messages.t("summary.skipped.title"), ""]
     if not skipped:
-        lines.append("Every viewpoint in the registry had enough input to be generated.")
+        lines.append(messages.t("summary.skipped.none"))
         lines.append("")
         return lines
-    lines.append(
-        "Each of these is missing something. The reason names the input that is "
-        "missing and the interview step that would supply it."
-    )
+    lines.append(messages.t("summary.skipped.intro"))
     lines.append("")
     for entry in skipped:
         lines.append("- **%s** — %s" % (entry.get("name", entry["viewpoint"]), entry["reason"]))
@@ -183,51 +192,37 @@ def _skipped_section(skipped, questionnaire):
     return lines
 
 
-def _provenance_section(model):
-    """Which element names a person typed, and which a model proposed.
-
-    A reviewer of a UWV architecture artefact needs to be able to tell the
-    difference, so it is stated rather than left implicit.
-    """
+def _provenance_section(model, messages):
+    """Which element names a person typed, and which a model proposed."""
     suggested = [e for e in model.elements if e.confidence == "suggested"]
     if not suggested:
         return []
-    lines = ["## Elements accepted from a model suggestion", ""]
-    lines.append(
-        "A person ticked each of these, but nobody has confirmed them yet. They "
-        "were proposed by a language model reading a project brief. Check them "
-        "before this goes to review; confirming one in the interview moves it "
-        "out of this list."
-    )
+    lines = ["## %s" % messages.t("summary.suggested.title"), ""]
+    lines.append(messages.t("summary.suggested.intro"))
     lines.append("")
-    lines.append("| Type | Name | Layer |")
-    lines.append("|---|---|---|")
+    lines.extend(_header(messages, "summary.suggested.header"))
     for element in suggested:
         lines.append(
             "| %s | %s | %s |"
             % (
-                _cell(et.get(element.type).label),
+                _cell(messages.t("element.%s.label" % element.type)),
                 _cell(element.name),
-                _cell(et.LAYER_LABELS[element.layer]),
+                _cell(messages.t("layer.%s" % element.layer)),
             )
         )
     lines.append("")
     return lines
 
 
-def _assumptions_section(model):
-    lines = ["## Assumption register", ""]
+def _assumptions_section(model, messages, intake_step):
+    lines = ["## %s" % messages.t("summary.assumptions.title"), ""]
     assumed = [e for e in model.elements if e.confidence == "assumed"]
     if not model.assumptions and not assumed:
-        lines.append(
-            "No assumptions were recorded. If that is not true, add them in the "
-            "'Your project' step so reviewers can see what has not been confirmed."
-        )
+        lines.append(messages.t("summary.assumptions.none", step=intake_step))
         lines.append("")
         return lines
     if model.assumptions:
-        lines.append("| Assumption | Who can confirm it | How and by when |")
-        lines.append("|---|---|---|")
+        lines.extend(_header(messages, "summary.assumptions.header"))
         for assumption in model.assumptions:
             lines.append(
                 "| %s | %s | %s |"
@@ -235,25 +230,24 @@ def _assumptions_section(model):
             )
         lines.append("")
     if assumed:
-        lines.append("Elements the interview marked as assumed rather than stated:")
+        lines.append(messages.t("summary.assumptions.assumed"))
         lines.append("")
         for element in assumed:
-            lines.append("- %s (%s)" % (element.name, et.get(element.type).label))
+            lines.append(
+                "- %s (%s)" % (element.name, messages.t("element.%s.label" % element.type))
+            )
         lines.append("")
     return lines
 
 
-def _open_questions_section(model, questionnaire):
-    lines = ["## Open questions", ""]
+def _open_questions_section(model, questionnaire, messages):
+    lines = ["## %s" % messages.t("summary.open.title"), ""]
     questions = engine.open_questions(model, questionnaire)
     if not questions:
-        lines.append("Every question that applied to this project was answered.")
+        lines.append(messages.t("summary.open.none"))
         lines.append("")
         return lines
-    lines.append(
-        "These questions were shown but left unanswered. Each one, if answered, "
-        "adds detail or unlocks a viewpoint."
-    )
+    lines.append(messages.t("summary.open.intro"))
     lines.append("")
     current_step = None
     for question in questions:
@@ -268,15 +262,18 @@ def _open_questions_section(model, questionnaire):
 
 def build_summary(pages, skipped, model, questionnaire, config, generated_at=None):
     generated_at = generated_at or config.now_iso()
-    lines = []
-    lines.extend(_heading(model, generated_at, config))
-    lines.extend(_model_overview(model))
+    messages = config.messages
+    relationship_step = questionnaire.step("relationships").title
+    intake_step = questionnaire.step("intake").title
 
-    lines.append("## Viewpoints that were generated")
+    lines = []
+    lines.extend(_heading(model, generated_at, config, messages))
+    lines.extend(_model_overview(model, messages))
+
+    lines.append("## %s" % messages.t("summary.generated.title"))
     lines.append("")
     if pages:
-        lines.append("| Page | Viewpoint | Elements | Relationships |")
-        lines.append("|---|---|---:|---:|")
+        lines.extend(_header(messages, "summary.generated.header"))
         for page in pages:
             lines.append(
                 "| %s | %s | %d | %d |"
@@ -288,45 +285,32 @@ def build_summary(pages, skipped, model, questionnaire, config, generated_at=Non
                 )
             )
         lines.append("")
-        lines.append(
-            "Each page below is one tab in the accompanying `.drawio` file, in the "
-            "same order."
-        )
+        lines.append(messages.t("summary.generated.tabs"))
         lines.append("")
     else:
-        lines.append(
-            "No viewpoint could be generated from this session yet. The next "
-            "section explains what each one is waiting for."
-        )
+        lines.append(messages.t("summary.generated.none"))
         lines.append("")
 
     for page in pages:
-        lines.extend(_page_section(page, model))
+        lines.extend(_page_section(page, model, messages, relationship_step))
 
-    lines.extend(_skipped_section(skipped, questionnaire))
-    lines.extend(_provenance_section(model))
-    lines.extend(_assumptions_section(model))
-    lines.extend(_open_questions_section(model, questionnaire))
+    lines.extend(_skipped_section(skipped, messages))
+    lines.extend(_provenance_section(model, messages))
+    lines.extend(_assumptions_section(model, messages, intake_step))
+    lines.extend(_open_questions_section(model, questionnaire, messages))
 
     lines.append("---")
     lines.append("")
     suggested = len([e for e in model.elements if e.confidence == "suggested"])
-    footer = (
-        "*Generated by the ArchiMate Viewpoint Interviewer. Every element and "
-        "relationship above was entered or accepted by a person during the "
-        "interview. The choice of viewpoints, the diagram structure and this "
-        "summary are derived from those answers by fixed rules, with no language "
-        "model involved."
-    )
+    footer = messages.t("summary.footer.base")
     if suggested:
-        footer += (
-            " %d element name%s originally proposed by a language model and "
-            "accepted by a person; they are listed above under 'Elements accepted "
-            "from a model suggestion'.*"
-            % (suggested, " was" if suggested == 1 else "s were")
+        footer += messages.t(
+            "summary.footer.suggested_one" if suggested == 1 else "summary.footer.suggested_many",
+            count=suggested,
+            section=messages.t("summary.suggested.title"),
         )
     else:
-        footer += " No language model was used at any point.*"
+        footer += messages.t("summary.footer.none")
     lines.append(footer)
     lines.append("")
     return "\n".join(lines)

@@ -125,6 +125,25 @@ In the webapp's **Settings**:
 
 Then **Start backend** (or save, which restarts it).
 
+### Running English and Dutch side by side
+
+One code base, two webapps. Create a second Standard webapp, paste the same four
+tabs into it, and change two lines in its Python tab:
+
+```python
+os.environ.setdefault("ARCHIMATE_LOCALE", "nl")
+os.environ.setdefault("ARCHIMATE_VARIABLES_KEY", "archimate_sessions_nl")
+```
+
+The second variable only matters while you are on the `dataiku_variables`
+workaround: two backends are two processes, and they would otherwise do
+read-modify-write on the same project-variable blob and lose each other's
+sessions. With a managed folder each session is its own file, so both apps can
+share one folder and a session started in either language opens in the other.
+
+Both webapps were created this way on the trial instance and both were driven
+through a full 62-element interview.
+
 ## 4. Check it
 
 Open the webapp. You should see the start screen. To check the backend directly
@@ -146,6 +165,7 @@ deployment):
   "service": "archimate-interviewer",
   "config": {
     "environment": "dataiku",
+    "locale": "en",
     "storage_backend": "dataiku_folder",
     "folder_name": "archimate_sessions",
     "storage_root": null,

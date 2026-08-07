@@ -15,7 +15,7 @@
 ## What was captured
 
 | Layer | Elements | Types |
-|---|---:|---|
+|---|---|---|
 | Motivation | 18 | Assessment (2), Constraint (2), Driver (2), Goal (2), Outcome (2), Principle (2), Requirement (3), Stakeholder (3) |
 | Strategy | 9 | Capability (3), Course of Action (2), Resource (1), Value Stream (3) |
 | Business | 11 | Business Actor (2), Business Object (2), Business Process (3), Business Role (2), Business Service (1), Product (1) |
@@ -27,7 +27,7 @@
 ## Viewpoints that were generated
 
 | Page | Viewpoint | Elements | Relationships |
-|---|---|---:|---:|
+|---|---|---|---|
 | Stakeholder | Stakeholder | 11 | 4 |
 | Goal Realization | Goal Realization | 13 | 3 |
 | Requirements Realization | Requirements Realization | 11 | 6 |

@@ -36,8 +36,12 @@ def test_an_empty_model_generates_nothing_and_explains_every_gap(empty_model, qu
     assert pages == []
     assert generated == []
     assert len(skipped) == len(registry.all_viewpoints())
+    from app.i18n import load as load_messages
+
+    messages = load_messages("en")
     for entry in skipped:
-        assert entry["reason"].startswith(registry.get(entry["viewpoint"])["name"])
+        name = messages.t("viewpoint.%s.name" % entry["viewpoint"])
+        assert entry["reason"].startswith(name)
         assert "was not generated" in entry["reason"]
 
 

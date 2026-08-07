@@ -22,6 +22,19 @@
 
   var STORAGE_KEY = "archimate-interviewer.session";
 
+  // Every visible string comes from the ui.* block that /api/questionnaire
+  // serves for the configured locale. Nothing user-facing is hardcoded here,
+  // so the same file is pasted into the English and the Dutch webapp.
+  function t(key, params) {
+    var table = (state.catalogue && state.catalogue.ui) || {};
+    var value = table[key];
+    if (value === undefined) return key;
+    if (!params) return value;
+    return value.replace(/\{(\w+)\}/g, function (whole, name) {
+      return params[name] === undefined ? whole : params[name];
+    });
+  }
+
   var state = {
     questionnaire: null,
     catalogue: null,
@@ -75,7 +88,7 @@
   function showError(message, detail) {
     var box = $("am-error");
     clear(box);
-    box.appendChild(el("strong", { text: "Something went wrong" }));
+    box.appendChild(el("strong", { text: t("error.title") }));
     box.appendChild(el("p", { text: message, style: "margin:6px 0 0" }));
     if (detail && detail.length) {
       box.appendChild(el("pre", { text: detail.join("\n") }));
@@ -90,7 +103,7 @@
 
   function setBusy(on, message) {
     var box = $("am-busy");
-    box.textContent = message || "Working…";
+    box.textContent = message || t("busy.default");
     box.hidden = !on;
   }
 
@@ -111,7 +124,7 @@
       return response
         .json()
         .catch(function () {
-          throw new Error("The backend returned a response that was not JSON (HTTP " + response.status + ").");
+          throw new Error(t("error.not_json", { status: response.status }));
         })
         .then(function (payload) {
           if (!response.ok) {
@@ -159,7 +172,7 @@
 
   function newSession() {
     clearError();
-    setBusy(true, "Creating a session…");
+    setBusy(true, t("busy.creating"));
     return request("/api/session", { method: "POST", body: {} })
       .then(function (payload) {
         state.sessionId = payload.session_id;
@@ -173,7 +186,7 @@
 
   function resumeSession(sessionId) {
     clearError();
-    setBusy(true, "Loading session…");
+    setBusy(true, t("busy.loading_session"));
     return request("/api/session/" + encodeURIComponent(sessionId))
       .then(function (payload) {
         state.sessionId = sessionId;
@@ -194,12 +207,11 @@
     state.overview = payload.overview || null;
     state.generated = payload.generated || null;
     state.exportPayload = null;
-    $("am-session-id").textContent = state.sessionId ? "session " + state.sessionId : "";
+    $("am-session-id").textContent = state.sessionId ? t("session", { id: state.sessionId }) : "";
     var name = (state.project.name || "").trim();
-    $("am-project-name").textContent = name || "ArchiMate Viewpoint Interviewer";
+    $("am-project-name").textContent = name || t("app.title");
     $("am-project-purpose").textContent =
-      (state.project.purpose || "").trim() ||
-      "An interview that turns what you know about your project into ArchiMate viewpoints and a draw.io file.";
+      (state.project.purpose || "").trim() || t("app.subtitle");
     renderRail();
   }
 
@@ -214,12 +226,12 @@
     steps.forEach(function (step, index) {
       var meta;
       if (step.id === "review") {
-        meta = "generate here";
+        meta = t("rail.generate_here");
       } else if (step.total === 0) {
-        meta = "nothing to ask";
+        meta = t("rail.nothing");
       } else {
-        meta = step.answered + " of " + step.total + " answered";
-        if (step.element_count) meta += " · " + step.element_count + " elements";
+        meta = t("rail.answered", { answered: step.answered, total: step.total });
+        if (step.element_count) meta += " · " + t("rail.elements", { count: step.element_count });
       }
       var button = el("button", {
         type: "button",
@@ -241,7 +253,7 @@
         title: step.skipped_reason || ""
       }, [
         el("span", { text: step.title }),
-        el("span", { class: "am-rail-meta", text: "out of scope" })
+        el("span", { class: "am-rail-meta", text: t("rail.out_of_scope") })
       ]);
       list.appendChild(el("li", {}, [button]));
     });
@@ -262,7 +274,7 @@
 
   function loadStep(step) {
     clearError();
-    setBusy(true, "Loading step…");
+    setBusy(true, t("busy.loading_step"));
     return request("/api/session/" + state.sessionId + "/step/" + step.id)
       .then(function (payload) {
         renderStep(payload.step, payload.questions);
@@ -279,7 +291,7 @@
   function renderStep(step, questions) {
     var steps = visibleSteps();
     $("am-step-counter").textContent =
-      "Step " + (state.stepIndex + 1) + " of " + steps.length;
+      t("step.counter", { index: state.stepIndex + 1, total: steps.length });
     $("am-step-title").textContent = step.title;
     $("am-step-blurb").textContent = step.blurb || "";
 
@@ -288,10 +300,8 @@
 
     if (!questions.length) {
       container.appendChild(el("div", { class: "am-empty" }, [
-        "There is nothing to ask here yet. ",
-        step.id === "relationships"
-          ? "Connections are offered once you have named the things to connect: go back and add some elements first."
-          : "Every question in this step depends on an answer you have not given yet."
+        t("step.nothing_here"),
+        step.id === "relationships" ? t("step.empty_relationships") : t("step.empty_depends")
       ]));
     }
 
@@ -301,7 +311,7 @@
 
     $("am-prev").disabled = state.stepIndex === 0;
     $("am-next").textContent =
-      state.stepIndex >= steps.length - 1 ? "Finish" : "Next";
+      state.stepIndex >= steps.length - 1 ? t("step.finish") : t("step.next");
   }
 
   function renderQuestion(question) {
@@ -314,7 +324,7 @@
       case "item_list": body = renderItemList(question); break;
       case "relationship_grid": body = renderGrid(question); break;
       default:
-        body = el("p", { class: "am-empty", text: "Unsupported question type: " + question.type });
+        body = el("p", { class: "am-empty", text: t("question.unsupported", { type: question.type }) });
     }
 
     var header = [
@@ -325,12 +335,12 @@
     }
     header.push(
       el("details", { class: "am-why" }, [
-        el("summary", { text: "Why is this asked?" }),
+        el("summary", { text: t("question.why") }),
         el("p", { text: question.why })
       ])
     );
     if (question.required) {
-      header.push(el("p", { class: "am-question-hint", text: "This one is needed." }));
+      header.push(el("p", { class: "am-question-hint", text: t("question.required") }));
     }
 
     return el("section", { class: "am-question", "aria-labelledby": "label-" + question.id },
@@ -355,7 +365,7 @@
       id: "q-" + question.id,
       "aria-labelledby": "label-" + question.id,
       onchange: function (event) { scheduleSave(question.id, event.target.value, 0); }
-    }, [el("option", { value: "", text: "— not answered —" })]);
+    }, [el("option", { value: "", text: t("question.unanswered") })]);
     question.options.forEach(function (option) {
       select.appendChild(el("option", { value: option.value, text: option.label }));
     });
@@ -391,15 +401,9 @@
 
   // --- item_list ---------------------------------------------------------
 
-  var FIELD_LABELS = {
-    name: "Name",
-    description: "One-line description",
-    status: "Status",
-    owner: "Owner",
-    criticality: "How critical?",
-    cost_build: "Build cost (free text)",
-    cost_run: "Run cost (free text)"
-  };
+  function fieldLabel(field) {
+    return t("field." + field);
+  }
 
   function itemDraft(question) {
     if (!state.itemDrafts[question.id]) {
@@ -422,7 +426,7 @@
     var briefId = "brief-" + question.id;
     var brief = el("textarea", {
       id: briefId,
-      placeholder: "Paste a paragraph or two about the project, then ask for suggestions."
+      placeholder: t("suggest.brief_placeholder")
     });
     brief.value = suggestedBrief();
 
@@ -432,11 +436,11 @@
     var askButton = el("button", {
       type: "button",
       class: "am-button am-button-small",
-      text: "Suggest from this brief",
+      text: t("suggest.ask"),
       onclick: function () {
         clear(results);
         askButton.disabled = true;
-        status.textContent = "Asking " + (assist.model || "the model") + "…";
+        status.textContent = t("suggest.asking", { model: assist.model || "" });
         request("/api/session/" + state.sessionId + "/suggest", {
           method: "POST",
           body: { question_id: question.id, brief: brief.value }
@@ -444,26 +448,24 @@
           .then(function (payload) {
             status.textContent = payload.suggestions.length
               ? payload.note
-              : "The model found nothing in that brief for this question. Type the items yourself.";
+              : t("suggest.empty");
             renderSuggestions(question, payload.suggestions, results, status, redraw);
           })
           .catch(function (error) {
             // A model that cannot answer is not an interview failure.
-            status.textContent = error.message + " You can carry on typing.";
+            status.textContent = error.message + t("suggest.carry_on");
           })
           .then(function () { askButton.disabled = false; });
       }
     });
 
     var details = el("details", { class: "am-suggest" }, [
-      el("summary", { text: "Suggest items from a project brief" }),
+      el("summary", { text: t("suggest.summary") }),
       el("p", { class: "am-question-hint" }, [
-        "A model reads the brief and proposes candidates. Nothing is added until " +
-        "you tick it, and anything you accept is recorded as suggested until you " +
-        "confirm it. The diagrams themselves are never generated by a model."
+        t("suggest.explain")
       ]),
       el("div", { class: "am-field" }, [
-        el("label", { for: briefId, text: "Project brief" }),
+        el("label", { for: briefId, text: t("suggest.brief") }),
         brief
       ]),
       el("div", { class: "am-actions" }, [askButton]),
@@ -505,7 +507,7 @@
       el("button", {
         type: "button",
         class: "am-button am-button-small am-button-primary",
-        text: "Add the ticked items",
+        text: t("suggest.add"),
         onclick: function () {
           var added = 0;
           boxes.forEach(function (entry) {
@@ -518,14 +520,13 @@
             added += 1;
           });
           if (!added) {
-            status.textContent = "Nothing was ticked, so nothing was added.";
+            status.textContent = t("suggest.nothing_ticked");
             return;
           }
           saveItems(question);
           clear(host);
-          status.textContent =
-            added + " item" + (added === 1 ? "" : "s") +
-            " added, marked as suggested. Confirm each one once you have checked it.";
+          status.textContent = t(
+            added === 1 ? "suggest.added_one" : "suggest.added_many", { count: added });
           redraw();
         }
       })
@@ -543,7 +544,7 @@
       var draft = itemDraft(question);
       if (!draft.length) {
         items.appendChild(el("div", { class: "am-empty" }, [
-          "Nothing here yet. That is a valid answer: this part will simply be left out of the diagrams."
+          t("item.empty")
         ]));
       }
       draft.forEach(function (item, index) {
@@ -576,7 +577,7 @@
 
     question.fields.forEach(function (field) {
       var controlId = "q-" + question.id + "-" + index + "-" + field;
-      var labelText = labels[field] || FIELD_LABELS[field] || field;
+      var labelText = labels[field] || fieldLabel(field) || field;
       var control;
       if (field === "status" || field === "criticality") {
         var options = field === "status" ? state.catalogue.statuses : state.catalogue.criticalities;
@@ -584,8 +585,8 @@
           id: controlId,
           dataset: { field: field },
           onchange: function (event) { item[field] = event.target.value; saveItems(question); }
-        }, options.map(function (value) {
-          return el("option", { value: value, text: value });
+        }, options.map(function (option) {
+          return el("option", { value: option.value, text: option.label });
         }));
         control.value = item[field] || (field === "status" ? "as-is" : "unknown");
         if (!item[field]) item[field] = control.value;
@@ -623,11 +624,11 @@
     // instead of the plain assumed/stated checkbox.
     var provenance = item.confidence === "suggested"
       ? el("div", { class: "am-option" }, [
-          el("span", { class: "am-badge am-badge-warn", text: "suggested by the model" }),
+          el("span", { class: "am-badge am-badge-warn", text: t("item.suggested_badge") }),
           el("button", {
             type: "button",
             class: "am-button am-button-small",
-            text: "I have checked this",
+            text: t("item.confirm"),
             onclick: function () {
               item.confidence = "stated";
               saveItems(question);
@@ -637,20 +638,20 @@
         ])
       : el("div", { class: "am-option" }, [
           assumed,
-          el("label", { for: assumedId, text: "Assumed, not confirmed" })
+          el("label", { for: assumedId, text: t("item.assumed") })
         ]);
 
     return el("div", {
       class: item.confidence === "suggested" ? "am-item am-item-suggested" : "am-item"
     }, [
       el("div", { class: "am-item-head" }, [
-        el("span", { class: "am-item-number", text: "#" + (index + 1) }),
+        el("span", { class: "am-item-number", text: t("item.number", { index: index + 1 }) }),
         provenance,
         el("button", {
           type: "button",
           class: "am-button am-button-small",
-          text: "Remove",
-          "aria-label": "Remove item " + (index + 1),
+          text: t("item.remove"),
+          "aria-label": t("item.remove_aria", { index: index + 1 }),
           onclick: function () {
             itemDraft(question).splice(index, 1);
             saveItems(question);
@@ -698,18 +699,18 @@
     var rowFilter = el("input", {
       type: "text",
       id: "filter-rows-" + question.id,
-      placeholder: "type to narrow the rows"
+      placeholder: t("grid.filter_rows_placeholder")
     });
     var colFilter = el("input", {
       type: "text",
       id: "filter-cols-" + question.id,
-      placeholder: "type to narrow the columns"
+      placeholder: t("grid.filter_cols_placeholder")
     });
     filters.appendChild(el("div", { class: "am-field" }, [
-      el("label", { for: "filter-rows-" + question.id, text: "Filter rows" }), rowFilter
+      el("label", { for: "filter-rows-" + question.id, text: t("grid.filter_rows") }), rowFilter
     ]));
     filters.appendChild(el("div", { class: "am-field" }, [
-      el("label", { for: "filter-cols-" + question.id, text: "Filter columns" }), colFilter
+      el("label", { for: "filter-cols-" + question.id, text: t("grid.filter_cols") }), colFilter
     ]));
     wrap.appendChild(filters);
 
@@ -723,11 +724,11 @@
       var cols = filterElements(question.targets, colFilter.value);
       var messages = [];
       if (rows.length > GRID_LIMIT) {
-        messages.push("Showing the first " + GRID_LIMIT + " of " + rows.length + " rows; use the filter to reach the rest.");
+        messages.push(t("grid.rows_capped", { shown: GRID_LIMIT, total: rows.length }));
         rows = rows.slice(0, GRID_LIMIT);
       }
       if (cols.length > GRID_LIMIT) {
-        messages.push("Showing the first " + GRID_LIMIT + " of " + cols.length + " columns; use the filter to reach the rest.");
+        messages.push(t("grid.cols_capped", { shown: GRID_LIMIT, total: cols.length }));
         cols = cols.slice(0, GRID_LIMIT);
       }
       note.textContent = messages.join(" ");
@@ -780,7 +781,7 @@
 
   function gridCell(question, source, target) {
     if (source.id === target.id) {
-      return el("span", { class: "am-subtle", text: "—", title: "An element cannot connect to itself" });
+      return el("span", { class: "am-subtle", text: "—", title: t("grid.self") });
     }
     var pair = question.pair_options[source.type + ">" + target.type];
     if (!pair) {
@@ -808,7 +809,7 @@
         event.target.dataset.set = value ? "1" : "0";
         saveGrid(question);
       }
-    }, [el("option", { value: "", text: "— no —" })]);
+    }, [el("option", { value: "", text: t("grid.none") })]);
 
     pair.allowed.forEach(function (name) {
       if (name === "access" && question.access_modes) {
@@ -825,7 +826,7 @@
       select.appendChild(el("option", {
         value: "",
         disabled: true,
-        text: "(no exact ArchiMate relationship for this pair)"
+        text: t("grid.no_exact")
       }));
     }
 
@@ -852,7 +853,7 @@
 
   function scheduleSave(questionId, value, delay) {
     clearTimeout(state.saveTimers[questionId]);
-    setSaveState("saving", "Unsaved changes");
+    setSaveState("saving", t("save.unsaved"));
     state.saveTimers[questionId] = setTimeout(function () {
       save(questionId, value);
     }, delay === undefined ? 600 : delay);
@@ -868,7 +869,7 @@
     clearTimeout(state.saveTimers[questionId]);
     state.exportPayload = null;
     state.pendingSaves += 1;
-    setSaveState("saving", "Saving…");
+    setSaveState("saving", t("save.saving"));
     saveQueue = saveQueue.then(function () {
       return request("/api/session/" + state.sessionId + "/answer", {
         method: "POST",
@@ -879,13 +880,13 @@
           clearError();
         })
         .catch(function (error) {
-          setSaveState("error", "Not saved");
+          setSaveState("error", t("save.error"));
           showError(error.message, error.detail);
         })
         .then(function () {
           state.pendingSaves -= 1;
           if (state.pendingSaves === 0 && $("am-save-indicator").dataset.state !== "error") {
-            setSaveState("saved", "Saved");
+            setSaveState("saved", t("save.saved"));
           }
         });
     });
@@ -913,20 +914,19 @@
     showScreen("am-screen-review");
     var steps = visibleSteps();
     $("am-review-counter").textContent =
-      "Step " + (state.stepIndex + 1) + " of " + steps.length;
+      t("step.counter", { index: state.stepIndex + 1, total: steps.length });
 
     var summary = $("am-review-summary");
     clear(summary);
     var overview = state.overview || { layers: [], elements: 0, relationships: 0 };
     summary.appendChild(el("p", {
-      text: overview.elements + " element" + (overview.elements === 1 ? "" : "s") +
-        " and " + overview.relationships + " relationship" +
-        (overview.relationships === 1 ? "" : "s") + " captured."
+      text: t("review.counts", {
+        elements: overview.elements, relationships: overview.relationships })
     }));
     (overview.layers || []).forEach(function (layer) {
       summary.appendChild(el("div", { class: "am-overview-row" }, [
         el("span", { class: "am-overview-layer", text: layer.label }),
-        el("span", { class: "am-overview-count", text: layer.count + " element" + (layer.count === 1 ? "" : "s") }),
+        el("span", { class: "am-overview-count", text: t("review.elements_word", { count: layer.count }) }),
         el("span", {
           class: "am-overview-types",
           text: layer.by_type.map(function (row) { return row.label + " (" + row.count + ")"; }).join(", ") || "—"
@@ -935,12 +935,11 @@
     });
     if (overview.fallback_associations) {
       summary.appendChild(el("p", { class: "am-grid-note" }, [
-        overview.fallback_associations + " connection(s) had no legal ArchiMate relationship " +
-        "for the pair and were drawn as a plain association. They are flagged in the summary."
+        t("review.fallbacks", { count: overview.fallback_associations })
       ]));
     }
 
-    setBusy(true, "Loading the model…");
+    setBusy(true, t("busy.loading_model"));
     request("/api/session/" + state.sessionId + "/step/review")
       .then(function (payload) { renderReviewTable(payload.elements); })
       .catch(function (error) { showError(error.message, error.detail); })
@@ -952,40 +951,39 @@
     clear(host);
     if (!elements.length) {
       host.appendChild(el("div", { class: "am-empty" }, [
-        "No elements were captured. You can still generate: you will get a summary " +
-        "listing every viewpoint and the step that would enable it."
+        t("review.empty")
       ]));
       return;
     }
     var table = el("table", { class: "am-table" });
     table.appendChild(el("thead", {}, [
       el("tr", {}, [
-        el("th", { scope: "col", text: "Type" }),
-        el("th", { scope: "col", text: "Name" }),
-        el("th", { scope: "col", text: "Status" }),
-        el("th", { scope: "col", text: "Owner" })
+        el("th", { scope: "col", text: t("review.col_type") }),
+        el("th", { scope: "col", text: t("review.col_name") }),
+        el("th", { scope: "col", text: t("review.col_status") }),
+        el("th", { scope: "col", text: t("review.col_owner") })
       ])
     ]));
     var body = el("tbody", {});
     elements.forEach(function (element) {
       var nameInput = el("input", {
         type: "text",
-        "aria-label": "Name of " + element.name,
+        "aria-label": t("review.name_aria", { name: element.name }),
         onchange: function (event) { editElement(element.id, { name: event.target.value }); }
       });
       nameInput.value = element.name;
 
       var statusSelect = el("select", {
-        "aria-label": "Status of " + element.name,
+        "aria-label": t("review.status_aria", { name: element.name }),
         onchange: function (event) { editElement(element.id, { status: event.target.value }); }
-      }, state.catalogue.statuses.map(function (value) {
-        return el("option", { value: value, text: value });
+      }, state.catalogue.statuses.map(function (option) {
+        return el("option", { value: option.value, text: option.label });
       }));
       statusSelect.value = element.status;
 
       var ownerInput = el("input", {
         type: "text",
-        "aria-label": "Owner of " + element.name,
+        "aria-label": t("review.owner_aria", { name: element.name }),
         onchange: function (event) { editElement(element.id, { owner: event.target.value }); }
       });
       ownerInput.value = element.owner || "";
@@ -1007,7 +1005,7 @@
   function editElement(elementId, changes) {
     var edit = Object.assign({ id: elementId }, changes);
     state.exportPayload = null;
-    setSaveState("saving", "Saving…");
+    setSaveState("saving", t("save.saving"));
     saveQueue = saveQueue.then(function () {
       return request("/api/session/" + state.sessionId + "/elements", {
         method: "POST",
@@ -1015,10 +1013,10 @@
       })
         .then(function (payload) {
           applyState(payload.state);
-          setSaveState("saved", "Saved");
+          setSaveState("saved", t("save.saved"));
         })
         .catch(function (error) {
-          setSaveState("error", "Not saved");
+          setSaveState("error", t("save.error"));
           showError(error.message, error.detail);
         });
     });
@@ -1030,7 +1028,7 @@
 
   function generate() {
     clearError();
-    setBusy(true, "Generating diagrams and running the self-check…");
+    setBusy(true, t("busy.generating"));
     return flushPendingSaves()
       .then(function () {
         return request("/api/session/" + state.sessionId + "/generate", { method: "POST", body: {} });
@@ -1050,15 +1048,15 @@
 
     host.appendChild(el("p", {
       text: payload.viewpoints.length
-        ? payload.viewpoints.length + " page" + (payload.viewpoints.length === 1 ? "" : "s") +
-          " generated at " + payload.generated_at + ". Each page is one tab in the .drawio file."
-        : "No viewpoint could be generated yet. Everything that is missing is listed below."
+        ? t(payload.viewpoints.length === 1 ? "results.count_one" : "results.count_many",
+            { count: payload.viewpoints.length, generated: payload.generated_at })
+        : t("results.none")
     }));
 
     payload.viewpoints.forEach(function (viewpoint) {
       var card = el("section", { class: "am-viewpoint" }, [
         el("h3", { text: viewpoint.name }),
-        el("p", { class: "am-viewpoint-meta", text: "For: " + viewpoint.stakeholders.join(", ") }),
+        el("p", { class: "am-viewpoint-meta", text: t("results.for", { stakeholders: viewpoint.stakeholders.join(", ") }) }),
         el("p", { text: viewpoint.purpose }),
         el("p", { text: viewpoint.prose })
       ]);
@@ -1066,35 +1064,35 @@
         card.appendChild(el("p", { class: "am-grid-note", text: viewpoint.note }));
       }
       card.appendChild(buildDetails(
-        "Elements on this page (" + viewpoint.elements.length + ")",
+        t("results.elements", { count: viewpoint.elements.length }),
         buildTable(
-          ["Type", "Name", "Status", "Owner"],
+          [t("review.col_type"), t("review.col_name"), t("review.col_status"), t("review.col_owner")],
           viewpoint.elements.map(function (element) {
             return [element.type_label, element.name, element.status, element.owner || "—"];
           })
         )
       ));
       card.appendChild(buildDetails(
-        "Relationships on this page (" + viewpoint.relationships.length + ")",
+        t("results.relationships", { count: viewpoint.relationships.length }),
         viewpoint.relationships.length
           ? buildTable(
-              ["From", "Relationship", "To", "Note"],
+              [t("results.col_from"), t("results.col_relationship"), t("results.col_to"), t("results.col_note")],
               viewpoint.relationships.map(function (row) {
                 var note = row.note || "";
                 if (row.legality === "fallback-association") {
-                  note = (note ? note + " " : "") + "(weaker association used)";
+                  note = (note ? note + " " : "") + t("results.fallback_note");
                 }
                 return [row.from, row.label, row.to, note || "—"];
               })
             )
-          : el("p", { class: "am-subtle", text: "No relationships on this page." })
+          : el("p", { class: "am-subtle", text: t("results.no_relationships") })
       ));
       host.appendChild(card);
     });
 
-    host.appendChild(el("h3", { text: "Viewpoints that were not generated" }));
+    host.appendChild(el("h3", { text: t("results.skipped_title") }));
     if (!payload.skipped.length) {
-      host.appendChild(el("p", { text: "Every viewpoint in the registry had enough input." }));
+      host.appendChild(el("p", { text: t("results.skipped_none") }));
     } else {
       var list = el("ul", { class: "am-skipped" });
       payload.skipped.forEach(function (entry) {
@@ -1107,7 +1105,7 @@
     }
 
     if (payload.open_questions && payload.open_questions.length) {
-      host.appendChild(el("h3", { text: "Questions still open" }));
+      host.appendChild(el("h3", { text: t("results.open_title") }));
       var open = el("ul");
       payload.open_questions.forEach(function (question) {
         open.appendChild(el("li", {}, [
@@ -1140,7 +1138,7 @@
 
   function ensureExport() {
     if (state.exportPayload) return Promise.resolve(state.exportPayload);
-    setBusy(true, "Preparing the download…");
+    setBusy(true, t("busy.download"));
     return request("/api/session/" + state.sessionId + "/export")
       .then(function (payload) {
         state.exportPayload = payload;
@@ -1164,15 +1162,15 @@
     request("/api/sessions")
       .then(function (payload) {
         if (!payload.sessions.length) {
-          host.appendChild(el("p", { class: "am-subtle", text: "No saved sessions yet." }));
+          host.appendChild(el("p", { class: "am-subtle", text: t("start.no_sessions") }));
           return;
         }
         var table = el("table", { class: "am-table" });
         table.appendChild(el("thead", {}, [
           el("tr", {}, [
-            el("th", { scope: "col", text: "Project" }),
-            el("th", { scope: "col", text: "Elements" }),
-            el("th", { scope: "col", text: "Last change" }),
+            el("th", { scope: "col", text: t("start.col_project") }),
+            el("th", { scope: "col", text: t("start.col_elements") }),
+            el("th", { scope: "col", text: t("start.col_updated") }),
             el("th", { scope: "col", text: "" })
           ])
         ]));
@@ -1186,7 +1184,7 @@
               el("button", {
                 type: "button",
                 class: "am-button am-button-small",
-                text: "Open",
+                text: t("start.open"),
                 onclick: function () { resumeSession(row.session_id); }
               })
             ])
@@ -1196,7 +1194,7 @@
         host.appendChild(el("div", { class: "am-table-wrap" }, [table]));
       })
       .catch(function (error) {
-        host.appendChild(el("p", { class: "am-subtle", text: "Could not list sessions: " + error.message }));
+        host.appendChild(el("p", { class: "am-subtle", text: t("start.list_failed", { message: error.message }) }));
       });
   }
 
@@ -1220,6 +1218,45 @@
     flushPendingSaves().then(function () {
       goToStepIndex(state.stepIndex - 1);
     });
+  }
+
+  // body.html ships with English placeholders so it renders before the first
+  // request lands; this swaps in the configured locale as soon as it does.
+  var STATIC_TEXT = {
+    "am-project-name": "app.title",
+    "am-project-purpose": "app.subtitle",
+    "am-rail-title": "steps",
+    "am-restart": "restart",
+    "am-start-title": "start.title",
+    "am-start-intro1": "start.intro1",
+    "am-start-intro2": "start.intro2",
+    "am-new-session": "start.new",
+    "am-start-resume-title": "start.resume_title",
+    "am-start-resume-help": "start.resume_help",
+    "am-resume-label": "start.session_id",
+    "am-resume": "start.resume",
+    "am-prev": "step.previous",
+    "am-next": "step.next",
+    "am-review-title": "review.title",
+    "am-review-help": "review.help",
+    "am-review-prev": "step.previous",
+    "am-generate": "review.generate",
+    "am-results-title": "results.title",
+    "am-download-drawio": "results.download_drawio",
+    "am-download-md": "results.download_md",
+    "am-download-json": "results.download_json",
+    "am-back-to-review": "results.back",
+    "am-footer-note": "app.footer"
+  };
+
+  function applyStaticText() {
+    Object.keys(STATIC_TEXT).forEach(function (id) {
+      var node = $(id);
+      if (node) node.textContent = t(STATIC_TEXT[id]);
+    });
+    var resumeInput = $("am-resume-id");
+    if (resumeInput) resumeInput.placeholder = t("start.session_id_placeholder");
+    document.documentElement.lang = state.catalogue.locale || "en";
   }
 
   function init() {
@@ -1261,17 +1298,18 @@
     });
 
     showScreen("am-screen-start");
-    setSaveState("idle", "Ready");
 
     loadQuestionnaire()
       .then(function () {
+        applyStaticText();
+        setSaveState("idle", t("save.ready"));
         renderSessionList();
         var saved = null;
         try { saved = window.localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
         if (saved) $("am-resume-id").value = saved;
       })
       .catch(function (error) {
-        showError("Could not reach the backend: " + error.message);
+        showError(t("error.no_backend", { message: error.message }));
       });
   }
 
